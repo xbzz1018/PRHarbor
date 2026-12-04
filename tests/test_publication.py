@@ -5,10 +5,10 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock
 
-from reposteward.core.config import RepositoryPolicy, load_config
-from reposteward.core.models import RepositoryInfo
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.policy import PolicyError
+from prharbor.core.config import RepositoryPolicy, load_config
+from prharbor.core.models import RepositoryInfo
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.policy import PolicyError
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,18 +16,20 @@ ROOT = Path(__file__).resolve().parents[1]
 class PublicationStrategyTests(unittest.TestCase):
     def setUp(self) -> None:
         self.pipeline = Pipeline.__new__(Pipeline)
-        self.pipeline.config = load_config(ROOT / "examples" / "tiammomo.toml")
+        self.pipeline.config = load_config(ROOT / "examples" / "maintainer.toml")
 
     def test_contributor_strategy_uses_authenticated_users_fork(self) -> None:
         client = Mock()
-        client.ensure_fork.return_value = "tiammomo/example"
+        client.ensure_fork.return_value = "example-maintainer/example"
         policy = RepositoryPolicy(name="owner/example")
 
         destination, owner = self.pipeline._publication_target(client, policy)
 
-        self.assertEqual(destination, "tiammomo/example")
-        self.assertEqual(owner, "tiammomo")
-        client.ensure_fork.assert_called_once_with("owner/example", "tiammomo")
+        self.assertEqual(destination, "example-maintainer/example")
+        self.assertEqual(owner, "example-maintainer")
+        client.ensure_fork.assert_called_once_with(
+            "owner/example", "example-maintainer"
+        )
 
     def test_maintainer_strategy_uses_original_repository_after_permission_check(
         self,

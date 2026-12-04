@@ -9,8 +9,8 @@
 取消不再继续的尝试：
 
 ```sh
-reposteward task resolve-plan RUN_ID --outcome cancelled --reason '维护者决定停止此次尝试'
-reposteward task resolve RUN_ID --outcome cancelled --reason '维护者决定停止此次尝试' \
+prharbor task resolve-plan RUN_ID --outcome cancelled --reason '维护者决定停止此次尝试'
+prharbor task resolve RUN_ID --outcome cancelled --reason '维护者决定停止此次尝试' \
   --plan-digest REVIEWED_DIGEST --reviewed-by YOUR_LOGIN --idempotency-key UNIQUE_KEY
 ```
 

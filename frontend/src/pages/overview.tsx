@@ -42,7 +42,7 @@ export function OverviewPage() {
           {!result.projects.length && (
             <Empty title="从一个项目开始">
               登记项目后，它会出现在维护总览。
-              <Command value="reposteward project link /absolute/path/to/project" />
+              <Command value="prharbor project link /absolute/path/to/project" />
             </Empty>
           )}
           {result.projects.map((project) => (
@@ -127,7 +127,7 @@ export function OverviewPage() {
             “重新读取”只读取本地数据。进入项目的 GitHub 维护页，点击“同步
             GitHub”更新观测。原有 CLI 读取入口：
           </p>
-          <Command value="reposteward overview refresh" />
+          <Command value="prharbor overview refresh" />
           <Detail title="来源与覆盖信息" value={result} />
         </>
       )}

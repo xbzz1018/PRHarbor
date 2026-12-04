@@ -3,13 +3,13 @@ from __future__ import annotations
 import unittest
 from types import SimpleNamespace
 
-from reposteward.core.config import RepositoryPolicy
-from reposteward.github.client import GitHubError, PullRequest
-from reposteward.maintenance.portfolio import (
+from prharbor.core.config import RepositoryPolicy
+from prharbor.github.client import GitHubError, PullRequest
+from prharbor.maintenance.portfolio import (
     build_portfolio_snapshot,
     render_portfolio_text,
 )
-from reposteward.workflows.pipeline import Pipeline
+from prharbor.workflows.pipeline import Pipeline
 
 
 def _pull(

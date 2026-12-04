@@ -41,7 +41,7 @@ describe("repository data and task handoff", () => {
       configurable: true,
       value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
     });
-    render(<Copy value="reposteward task context example" />);
+    render(<Copy value="prharbor task context example" />);
     fireEvent.click(screen.getByText("复制"));
     expect(await screen.findByText("请手动选择文本复制")).toBeTruthy();
   });

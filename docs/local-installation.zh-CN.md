@@ -1,15 +1,15 @@
-# 从独立安装开始使用 RepoSteward
+# 从独立安装开始使用 PRHarbor
 
-日常维护时可以直接打开目标项目。RepoSteward 的安装环境、用户配置、台账和目标
-工作区分别管理；开发 RepoSteward 本身时才需要进入它的源码 checkout。
+日常维护时可以直接打开目标项目。PRHarbor 的安装环境、用户配置、台账和目标
+工作区分别管理；开发 PRHarbor 本身时才需要进入它的源码 checkout。
 
 ## 固定安装来源
 
 已有插件时，可以一次检查当前 CLI、状态库与明确选定的工作区插件包：
 
 ```sh
-reposteward --json-envelope doctor --local --workspace /path/to/project \
-  --bundle /path/to/reposteward-plugin --expect-state-dir /path/to/state
+prharbor --json-envelope doctor --local --workspace /path/to/project \
+  --bundle /path/to/prharbor-plugin --expect-state-dir /path/to/state
 ```
 
 `--workspace` 与 `--bundle` 必须成对提供；可用 `--marketplace`、`--codex-home`
@@ -27,10 +27,10 @@ reposteward --json-envelope doctor --local --workspace /path/to/project \
 在构建源码的目录执行 `uv build` 后，从绝对 wheel 路径安装到 uv 的独立工具环境：
 
 ```bash
-uv tool install --python 3.12 /absolute/path/reposteward-0.1.0-py3-none-any.whl
+uv tool install --python 3.12 /absolute/path/prharbor-0.1.0-py3-none-any.whl
 uv tool update-shell
-reposteward --version
-reposteward version
+prharbor --version
+prharbor version
 ```
 
 `uv tool update-shell` 提示的 PATH 变化可能需要新开终端。已有安装时，先完成下文的
@@ -40,7 +40,7 @@ reposteward version
 要使用 MCP，在安装时明确选择同一个 wheel 的 `mcp` extra，例如：
 
 ```bash
-uv tool install --python 3.12 'reposteward[mcp] @ file:///absolute/path/reposteward-0.1.0-py3-none-any.whl'
+uv tool install --python 3.12 'prharbor[mcp] @ file:///absolute/path/prharbor-0.1.0-py3-none-any.whl'
 ```
 
 本地导览不要求 GitHub 登录、Docker 或某个特定 Agent 已登录；联网维护需要 GitHub
@@ -54,8 +54,8 @@ CLI/MCP 的相关依赖及客户端实机验收状态见[已有 Agent 使用指�
 `source_revision` 为 null，应与保存的构建记录核对。安装 URL 不进入输出。
 
 ```bash
-reposteward doctor --local
-reposteward doctor --local --expect-state-dir /absolute/path/to/effective/state
+prharbor doctor --local
+prharbor doctor --local --expect-state-dir /absolute/path/to/effective/state
 ```
 
 本地诊断只显示允许的配置字段及其加载来源：用户层、项目层、默认值。路径显示最终
@@ -66,7 +66,7 @@ API URL 带 userinfo、查询或 fragment 时，本地诊断会先要求修正 U
 派生的路径；认证应通过单独的凭据来源配置。
 
 期望状态目录不匹配时，诊断返回失败并且不读取那个目录的数据库。没有配置时返回
-结构化说明；可通过 `reposteward init` 配置身份，或修复所选配置文件后重试。
+结构化说明；可通过 `prharbor init` 配置身份，或修复所选配置文件后重试。
 
 | 数据库结果 | 含义与下一步 |
 | --- | --- |
@@ -81,27 +81,27 @@ API URL 带 userinfo、查询或 fragment 时，本地诊断会先要求修正 U
 无副作用的稳定 SQLite 视图；遇到活动 WAL 时保守返回未知，不忽略 WAL 报告旧结果。
 任务数据库与项目注册表分别检查。缺少数据库不创建目录；诊断不初始化 Store，不执行
 迁移、Harness、Docker、认证命令或 GitHub 请求。需要完整执行环境检查时单独运行
-既有 `reposteward doctor`。
+既有 `prharbor doctor`。
 
 ## 在目标项目继续工作
 
-可用 `reposteward web` 启动[本地只读工作台](local-workbench.zh-CN.md)，集中查看已关联
+可用 `prharbor web` 启动[本地只读工作台](local-workbench.zh-CN.md)，集中查看已关联
 项目、代码导览、任务接续与审阅依据。网页随安装提供，不需要源码 checkout 或 Node。
 
 ```bash
 cd /absolute/path/to/your-project
-reposteward project link .
-reposteward project inspect .
-reposteward understand scan .
-reposteward understand guide .
+prharbor project link .
+prharbor project inspect .
+prharbor understand scan .
+prharbor understand guide .
 ```
 
 关联身份不会自动创建仓库维护权限。需要任务与交付时，再用
-`reposteward repo add owner/repo --mode maintainer` 或 `--mode contributor` 配置对应
+`prharbor repo add owner/repo --mode maintainer` 或 `--mode contributor` 配置对应
 角色和仓库策略。用户已有的 clone/worktree 保持原位置。
 
 按[任务接续指南](coding-agent-assistance.zh-CN.md)创建或选择任务，然后在该目标项目
-打开平时的 Agent。`reposteward mcp config . --client codex|claude-code|copilot-vscode`
+打开平时的 Agent。`prharbor mcp config . --client codex|claude-code|copilot-vscode`
 表示三个可选客户端之一，实际执行时替换为具体名称；它输出本机配置预览。修改策略、
 更换安装或更新绑定后重启对应 MCP 服务。无 MCP 的客户端可使用 CLI 与文件接续。
 

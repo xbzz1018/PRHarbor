@@ -1780,7 +1780,7 @@
     }
   },
   "info": {
-    "title": "RepoSteward local workbench",
+    "title": "PRHarbor local workbench",
     "version": "1"
   },
   "openapi": "3.1.0",

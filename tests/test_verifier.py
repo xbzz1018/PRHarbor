@@ -9,9 +9,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from reposteward.core.config import RepositoryPolicy, RunnerConfig, SafetyConfig
-from reposteward.core.models import AgentResult, CommandResult
-from reposteward.verification.verifier import DockerVerifier, VerificationError
+from prharbor.core.config import RepositoryPolicy, RunnerConfig, SafetyConfig
+from prharbor.core.models import AgentResult, CommandResult
+from prharbor.verification.verifier import DockerVerifier, VerificationError
 
 
 def _repository(root: Path) -> None:
@@ -577,7 +577,7 @@ class VerificationSandboxTests(unittest.TestCase):
             for path in (workspace, environment, git_dir):
                 path.mkdir()
             with patch(
-                "reposteward.verification.verifier.subprocess.run",
+                "prharbor.verification.verifier.subprocess.run",
                 return_value=completed,
             ) as run:
                 verifier._run_container(
@@ -590,8 +590,8 @@ class VerificationSandboxTests(unittest.TestCase):
 
         command = run.call_args.args[0]
         self.assertIn(f"{workspace.resolve()}:/workspace:rw", command)
-        self.assertIn(f"{environment.resolve()}:/reposteward-env:rw", command)
-        self.assertIn(f"{git_dir.resolve()}:/reposteward-git:ro", command)
+        self.assertIn(f"{environment.resolve()}:/prharbor-env:rw", command)
+        self.assertIn(f"{git_dir.resolve()}:/prharbor-git:ro", command)
         self.assertIn("none", command)
 
 

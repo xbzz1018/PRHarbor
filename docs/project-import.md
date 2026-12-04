@@ -22,7 +22,7 @@
 
 ## 升级既有安装
 
-停止工作台和其他写入者后运行 `reposteward state plan`，核对状态目录与计划摘要，再按 CLI 提示执行 `state upgrade`。计划同时检查任务台账和 `projects.sqlite3`；GET 和服务启动不会迁移旧库。
+停止工作台和其他写入者后运行 `prharbor state plan`，核对状态目录与计划摘要，再按 CLI 提示执行 `state upgrade`。计划同时检查任务台账和 `projects.sqlite3`；GET 和服务启动不会迁移旧库。
 
 升级先锁定并备份全部现存数据库，再运行迁移。备份格式 2 包含两个库各自的校验和，`state inspect-backup` 继续支持旧格式 1。SQLite 分库提交不宣称跨库原子性：中断时清楚记录已提交、未提交和结果未知的数据库；核对备份与新计划后，只升级仍待迁移的库。
 

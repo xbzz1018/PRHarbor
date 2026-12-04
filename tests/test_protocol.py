@@ -7,15 +7,15 @@ import unittest
 from dataclasses import asdict
 from pathlib import Path
 
-from reposteward.context.pack import (
+from prharbor.context.pack import (
     build_context_pack,
     failed_checkpoint,
     portable_bundle,
     ready_checkpoint,
     running_checkpoint,
 )
-from reposteward.core.config import RepositoryPolicy
-from reposteward.core.models import (
+from prharbor.core.config import RepositoryPolicy
+from prharbor.core.models import (
     AgentDecision,
     AgentResult,
     Candidate,
@@ -24,7 +24,7 @@ from reposteward.core.models import (
     RepositoryInfo,
     VerificationResult,
 )
-from reposteward.core.protocol import (
+from prharbor.core.protocol import (
     ProtocolValidationError,
     read_context_bundle,
     schema_document,
@@ -32,7 +32,7 @@ from reposteward.core.protocol import (
     validate_context_bundle,
     validate_context_pack,
 )
-from reposteward.storage.store import Store
+from prharbor.storage.store import Store
 
 
 def _candidate() -> Candidate:
@@ -90,7 +90,7 @@ class ProtocolSchemaTests(unittest.TestCase):
             self.assertEqual(
                 schema["$schema"], "https://json-schema.org/draft/2020-12/schema"
             )
-            self.assertTrue(str(schema["$id"]).startswith("urn:reposteward:schema:"))
+            self.assertTrue(str(schema["$id"]).startswith("urn:prharbor:schema:"))
             self.assertTrue(str(schema["$id"]).endswith(f":{version}"))
         self.assertTrue(schema_document("context-pack", 1)["$id"].endswith(":1"))
 

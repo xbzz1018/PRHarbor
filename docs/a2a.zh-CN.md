@@ -1,16 +1,16 @@
 # 本地 A2A 项目理解服务
 
-RepoSteward 的 A2A 入口委派**一个已关联工作区的项目理解报告**。它采用稳定的
+PRHarbor 的 A2A 入口委派**一个已关联工作区的项目理解报告**。它采用稳定的
 A2A 1.0 HTTP+JSON 绑定和官方 Python SDK 1.1.0 的协议模型，复用 CLI/MCP 的
 [持久操作服务](assistance-operations.zh-CN.md)。报告完成表示阅读路线已产出，
 不代表开发任务完成或 PR 已交付。
 
-安装时选择 `reposteward[a2a]`，先关联并显式扫描工作区，再启动服务：
+安装时选择 `prharbor[a2a]`，先关联并显式扫描工作区，再启动服务：
 
 ```sh
-reposteward understand scan /path/to/project
-reposteward a2a token --output ~/.config/reposteward/a2a-token
-reposteward a2a serve --workspace /path/to/project --token-file ~/.config/reposteward/a2a-token
+prharbor understand scan /path/to/project
+prharbor a2a token --output ~/.config/prharbor/a2a-token
+prharbor a2a serve --workspace /path/to/project --token-file ~/.config/prharbor/a2a-token
 ```
 
 启动输出 `http://127.0.0.1:PORT/.well-known/agent-card.json`。服务固定监听本机；

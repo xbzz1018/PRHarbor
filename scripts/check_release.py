@@ -22,7 +22,7 @@ def source_version(root: Path) -> str:
     ):
         raise ValueError("project version must use the single dynamic source")
     path = config["tool"]["hatch"]["version"]["path"]
-    if path != "src/reposteward/__init__.py":
+    if path != "src/prharbor/__init__.py":
         raise ValueError("unexpected version source")
     tree = ast.parse((root / path).read_text())
     values = [
@@ -63,7 +63,7 @@ def check(root: Path, dist_dir: Path, tag: str | None = None) -> dict:
         if len(archive.namelist()) != len(set(archive.namelist())):
             raise ValueError("duplicate wheel members")
         wheel = {name: archive.read(name) for name in archive.namelist()}
-    prefix = f"reposteward-{version}/"
+    prefix = f"prharbor-{version}/"
     with tarfile.open(sdists[0], "r:gz") as archive:
         source = {}
         for item in archive.getmembers():
@@ -85,9 +85,9 @@ def check(root: Path, dist_dir: Path, tag: str | None = None) -> dict:
         raise ValueError("missing or ambiguous package metadata")
     for data in [metadata[0], source[prefix + "PKG-INFO"]]:
         parsed = BytesParser().parsebytes(data)
-        if parsed["Name"] != "reposteward" or parsed["Version"] != version:
+        if parsed["Name"] != "prharbor" or parsed["Version"] != version:
             raise ValueError("distribution metadata does not match source version")
-    package = root / "src/reposteward"
+    package = root / "src/prharbor"
     expected = {
         p.relative_to(root).as_posix(): p.read_bytes()
         for p in package.rglob("*")
@@ -113,7 +113,7 @@ def check(root: Path, dist_dir: Path, tag: str | None = None) -> dict:
                 f"sdist missing or stale documentation/configuration: {name}"
             )
     runner = (root / "docker/Dockerfile.runner").read_bytes()
-    if wheel.get("reposteward/data/Dockerfile.runner") != runner:
+    if wheel.get("prharbor/data/Dockerfile.runner") != runner:
         raise ValueError("wheel missing or stale runner")
     if source.get(prefix + "docker/Dockerfile.runner") != runner:
         raise ValueError("sdist missing or stale runner")

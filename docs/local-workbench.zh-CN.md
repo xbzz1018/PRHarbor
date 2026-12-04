@@ -3,7 +3,7 @@
 安装后运行：
 
 ```bash
-reposteward web
+prharbor web
 ```
 
 用同一台机器上的浏览器打开终端打印的完整链接。默认选择可用端口；可用
@@ -17,9 +17,9 @@ checkout。读取本地内容无需启动模型、Docker 或 GitHub 认证；显
 先使用已有命令准备本地事实：
 
 ```bash
-reposteward project link /absolute/path/to/project
-reposteward understand scan /absolute/path/to/project
-reposteward overview refresh
+prharbor project link /absolute/path/to/project
+prharbor understand scan /absolute/path/to/project
+prharbor overview refresh
 ```
 
 `project link` 登记本地工作区，不授予仓库维护权限；已有 clone/worktree 保持原位置。
@@ -98,11 +98,11 @@ SQL、shell、原始配置或任意文件服务。没有新增网页任务表或
 Python 回归也包含这项检查。测试应在加固 verifier 中运行。构建产物缺失或摘要
 不匹配会明确失败，避免安装包静默使用旧页面。
 
-需要热更新时，先启动 `reposteward web --port 8787`，在 `frontend/` 运行
+需要热更新时，先启动 `prharbor web --port 8787`，在 `frontend/` 运行
 `npm run dev`。浏览器打开 `http://127.0.0.1:5173/#session=<终端链接中的会话>`，
 会话仅由浏览器携带；不要将它设置成 Vite 环境变量或写入文件。开发代理固定在
 127.0.0.1:5173，校验来源后将 `/api/` 转发到本机后端。后端端口可通过
-`REPOSTEWARD_DEV_BACKEND=http://127.0.0.1:<port>` 指定。正式服务仍直接提供打包页面。
+`PRHARBOR_DEV_BACKEND=http://127.0.0.1:<port>` 指定。正式服务仍直接提供打包页面。
 
 设计依据：[FastAPI](https://fastapi.tiangolo.com/tutorial/bigger-applications/)、
 [Vite 后端集成](https://vite.dev/guide/backend-integration)、

@@ -11,18 +11,18 @@ from unittest.mock import Mock, patch
 
 from test_context import _candidate
 
-from reposteward.context.pack import build_context_pack, running_checkpoint
-from reposteward.core.config import ContextConfig, RepositoryPolicy
-from reposteward.core.models import (
+from prharbor.context.pack import build_context_pack, running_checkpoint
+from prharbor.core.config import ContextConfig, RepositoryPolicy
+from prharbor.core.models import (
     AgentExecution,
     AgentMetrics,
     AgentResult,
     VerificationResult,
 )
-from reposteward.storage.store import Store
-from reposteward.tasks.contract import issue_digest, review_contract
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.policy import DiffSummary
+from prharbor.storage.store import Store
+from prharbor.tasks.contract import issue_digest, review_contract
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.policy import DiffSummary
 
 
 class FeedbackTests(unittest.TestCase):
@@ -150,11 +150,11 @@ class FeedbackTests(unittest.TestCase):
         with (
             patch.object(Pipeline, "_revision", return_value="a" * 40),
             patch(
-                "reposteward.workflows.pipeline.subprocess.run",
+                "prharbor.workflows.pipeline.subprocess.run",
                 return_value=SimpleNamespace(stdout=""),
             ),
             patch(
-                "reposteward.workflows.pipeline.enforce_change_policy",
+                "prharbor.workflows.pipeline.enforce_change_policy",
                 return_value=DiffSummary(("src/example.py",), 1, 1),
             ),
         ):

@@ -13,16 +13,16 @@ from unittest.mock import Mock, patch
 from test_context import _candidate
 from test_projects import git, repository
 
-from reposteward.cli import main
-from reposteward.context.budget import ContextBudgetError
-from reposteward.context.pack import portable_bundle
-from reposteward.core.config import load_config
-from reposteward.core.setup import add_repository, initialize_user_config
-from reposteward.projects.registry import ProjectError
-from reposteward.storage.snapshots import workspace_snapshot
-from reposteward.storage.store import Store, StoreError
-from reposteward.tasks.external import ExternalTasks, TaskConflict
-from reposteward.workflows.policy import PolicyError
+from prharbor.cli import main
+from prharbor.context.budget import ContextBudgetError
+from prharbor.context.pack import portable_bundle
+from prharbor.core.config import load_config
+from prharbor.core.setup import add_repository, initialize_user_config
+from prharbor.projects.registry import ProjectError
+from prharbor.storage.snapshots import workspace_snapshot
+from prharbor.storage.store import Store, StoreError
+from prharbor.tasks.external import ExternalTasks, TaskConflict
+from prharbor.workflows.policy import PolicyError
 
 
 class ExternalTaskTests(unittest.TestCase):
@@ -88,7 +88,7 @@ class ExternalTaskTests(unittest.TestCase):
         (self.repo / "new.py").write_text("x = 1\n")
         before = workspace_snapshot(self.repo)
         with patch(
-            "reposteward.cli.Pipeline",
+            "prharbor.cli.Pipeline",
             side_effect=AssertionError("unexpected Pipeline"),
         ):
             result = self.start()
@@ -204,20 +204,20 @@ class ExternalTaskTests(unittest.TestCase):
         reader = ExternalTasks(self.config)
         with (
             patch(
-                "reposteward.tasks.external.GitHubClient",
+                "prharbor.tasks.external.GitHubClient",
                 side_effect=AssertionError("unexpected auth"),
             ),
             patch(
-                "reposteward.cli.Pipeline",
+                "prharbor.cli.Pipeline",
                 side_effect=AssertionError("unexpected Pipeline"),
             ),
-            patch("reposteward.cli.load_config", return_value=self.config),
+            patch("prharbor.cli.load_config", return_value=self.config),
             redirect_stdout(io.StringIO()) as output,
         ):
             self.assertEqual(
                 main(["task", "context", result["run_id"], "--format", "markdown"]), 0
             )
-        self.assertIn("RepoSteward task handoff", output.getvalue())
+        self.assertIn("PRHarbor task handoff", output.getvalue())
         self.assertEqual(reader.context(result["run_id"])["revision"], 0)
         self.github.assert_not_called()
 

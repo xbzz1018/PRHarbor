@@ -1,6 +1,6 @@
 # Versions, releases and rollback / 版本、发布与回退
 
-RepoSteward has a **0.1.0 development baseline**, not an implied stable release.
+PRHarbor has a **0.1.0 development baseline**, not an implied stable release.
 [CHANGELOG.md](../CHANGELOG.md) records user-visible changes. A source checkout,
 a wheel, an installed CLI, and an exported plugin are different deliverables.
 A passing check or merged PR does not publish a release.
@@ -9,10 +9,10 @@ A passing check or merged PR does not publish a release.
 
 | Identifier | Purpose |
 | --- | --- |
-| `src/reposteward/__init__.py::__version__` | Single project version source; Hatch reads it for wheel/sdist metadata; CLI and plugin export reuse it |
+| `src/prharbor/__init__.py::__version__` | Single project version source; Hatch reads it for wheel/sdist metadata; CLI and plugin export reuse it |
 | Git commit + artifact SHA256 | Exact source and built artifact; necessary while multiple development commits share the baseline version |
-| `reposteward version` | Installed module/interpreter and package version; a wheel may have no `source_revision` |
-| Plugin `name`, normally `reposteward` | Stable instance identity, not a release number or portability claim |
+| `prharbor version` | Installed module/interpreter and package version; a wheel may have no `source_revision` |
+| Plugin `name`, normally `prharbor` | Stable instance identity, not a release number or portability claim |
 | Plugin `version`, e.g. `0.1.0+bundle.<digest>` | Project version plus exported content identity; different paths/configuration can produce different digests |
 | `export.json` and `connection.json` | Reviewed file hashes, workspace binding and runtime code digest; not signatures or publication receipts |
 
@@ -36,7 +36,7 @@ file hashes. Re-export through a fresh plan. A plugin upgrade does not migrate d
 
 ## Maintainer verification
 
-Run these commands in RepoSteward's hardened verifier, using a clean output directory.
+Run these commands in PRHarbor's hardened verifier, using a clean output directory.
 Dependency/build preparation follows the configured trusted install phase; tests and
 artifact checks run without network access or GitHub credentials.
 
@@ -45,7 +45,7 @@ uv sync --locked --python 3.12
 uvx ruff check .
 uvx ruff format --check .
 uv run python -W error::ResourceWarning -m unittest discover -s tests -v
-uv run reposteward --help
+uv run prharbor --help
 uv build --out-dir dist/release-candidate
 uv run python scripts/check_release.py --dist-dir dist/release-candidate
 ```
@@ -79,7 +79,7 @@ never infer that a package with the same name on a registry is the reviewed arti
 ## User upgrades / 用户升级
 
 1. 保存当前 CLI 的版本、提交、wheel SHA256、插件目录及其解释器路径。
-   使用 `reposteward doctor --local` 核对状态目录和 schema；按
+   使用 `prharbor doctor --local` 核对状态目录和 schema；按
    [独立安装](local-installation.zh-CN.md)与[状态升级](state-upgrades.zh-CN.md)
    指南保存一致性备份。
 2. 在独立环境安装已核验的新 wheel，保留旧解释器。先检查 CLI、依赖与状态兼容性，

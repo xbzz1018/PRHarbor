@@ -4,12 +4,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from reposteward.core.config import RepositoryPolicy, load_config
-from reposteward.core.models import AgentResult, VerificationResult
-from reposteward.storage.workspace import sanitized_environment, slugify
-from reposteward.verification.verifier import DockerVerifier, VerificationError
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.policy import (
+from prharbor.core.config import RepositoryPolicy, load_config
+from prharbor.core.models import AgentResult, VerificationResult
+from prharbor.storage.workspace import sanitized_environment, slugify
+from prharbor.verification.verifier import DockerVerifier, VerificationError
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.policy import (
     DiffSummary,
     PolicyError,
     conventional_scope,
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PolicyTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.config = load_config(ROOT / "examples" / "tiammomo.toml")
+        self.config = load_config(ROOT / "examples" / "maintainer.toml")
         self.repository = self.config.repositories["langchain-ai/deepagents"]
 
     def test_conventional_title_returns_scope(self) -> None:
@@ -103,11 +103,11 @@ class PolicyTests(unittest.TestCase):
 
         with (
             patch(
-                "reposteward.workflows.policy.subprocess.run",
+                "prharbor.workflows.policy.subprocess.run",
                 return_value=successful_diff_check,
             ),
             patch(
-                "reposteward.workflows.policy.summarize_diff",
+                "prharbor.workflows.policy.summarize_diff",
                 return_value=DiffSummary(tuple(f"file-{i}" for i in range(41)), 1, 0),
             ),
             self.assertRaisesRegex(PolicyError, "policy limit is 40"),
@@ -116,11 +116,11 @@ class PolicyTests(unittest.TestCase):
 
         with (
             patch(
-                "reposteward.workflows.policy.subprocess.run",
+                "prharbor.workflows.policy.subprocess.run",
                 return_value=successful_diff_check,
             ),
             patch(
-                "reposteward.workflows.policy.summarize_diff",
+                "prharbor.workflows.policy.summarize_diff",
                 return_value=DiffSummary(("file",), 2_001, 0),
             ),
             self.assertRaisesRegex(PolicyError, "policy limit is 2000"),
@@ -138,10 +138,10 @@ class PolicyTests(unittest.TestCase):
 
         with (
             patch(
-                "reposteward.workflows.policy.subprocess.run",
+                "prharbor.workflows.policy.subprocess.run",
                 return_value=successful_diff_check,
             ),
-            patch("reposteward.workflows.policy.summarize_diff", return_value=summary),
+            patch("prharbor.workflows.policy.summarize_diff", return_value=summary),
         ):
             accepted = enforce_change_policy(
                 Path("."), verification, repository, self.config
@@ -160,10 +160,10 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
         )
         self.assertIn("Closes #5112", body)
-        self.assertIn("tiammomo", body)
+        self.assertIn("example-maintainer", body)
         self.assertIn("takes responsibility", body)
 
     def test_pull_request_body_reports_the_actual_harness(self) -> None:
@@ -178,7 +178,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
         )
 
         self.assertIn("an external coding workspace", body)
@@ -197,7 +197,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("Fixes #123", body)
@@ -218,7 +218,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 }
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("What kind of change", body)
@@ -241,7 +241,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("# 🚀 Feature", body)
@@ -258,13 +258,13 @@ class PolicyTests(unittest.TestCase):
                     "implementation_notes": "Add the chart guide.",
                     "verification_commands": [
                         "cd charts/mcp-stack && helm lint .",
-                        "PATH=.git/starfix-node/node_modules/.bin markdownlint-cli2 charts/mcp-stack/README.md",
-                        "PATH=.git/starfix-node/node_modules/.bin UV_TOOL_DIR=.git/starfix-uv-tools make markdownlint spellcheck TARGET=charts/mcp-stack",
+                        "PATH=.git/prharbor-node/node_modules/.bin markdownlint-cli2 charts/mcp-stack/README.md",
+                        "PATH=.git/prharbor-node/node_modules/.bin UV_TOOL_DIR=.git/prharbor-uv-tools make markdownlint spellcheck TARGET=charts/mcp-stack",
                     ],
                     "risks": [],
                 }
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("# 📚 Documentation PR", body)
@@ -288,7 +288,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 }
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("## Call graph", body)
@@ -313,7 +313,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 }
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("Fixes #966", body)
@@ -334,14 +334,14 @@ class PolicyTests(unittest.TestCase):
                     "summary": "Accept common Base64 transport wrappers.",
                     "implementation_notes": "Normalize input before strict decoding.",
                     "verification_commands": [
-                        "HERMES_PYTHON=.git/starfix-venv/bin/python scripts/run_tests.sh tests/tools/test_kanban_tools.py -q",
-                        ".git/starfix-venv/bin/ruff check tools/kanban_tools.py",
-                        ".git/starfix-venv/bin/python scripts/check-windows-footguns.py --diff origin/main",
+                        "HERMES_PYTHON=.git/prharbor-venv/bin/python scripts/run_tests.sh tests/tools/test_kanban_tools.py -q",
+                        ".git/prharbor-venv/bin/ruff check tools/kanban_tools.py",
+                        ".git/prharbor-venv/bin/python scripts/check-windows-footguns.py --diff origin/main",
                     ],
                     "risks": [],
                 }
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("## What does this PR do?", body)
@@ -354,7 +354,7 @@ class PolicyTests(unittest.TestCase):
         self.assertIn(
             "`python scripts/check-windows-footguns.py --diff origin/main`", body
         )
-        self.assertNotIn(".git/starfix-venv", body)
+        self.assertNotIn(".git/prharbor-venv", body)
         self.assertNotIn("AI assistance", body)
 
     def test_cindy_body_preserves_project_template_with_concise_english_content(
@@ -379,7 +379,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("## 这次改了什么", body)
@@ -415,7 +415,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("Fixes #1434", body)
@@ -450,7 +450,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("Interaction only: selecting `/plan`", body)
@@ -481,7 +481,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("Adds a compact zoom row", body)
@@ -517,7 +517,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("- [x] `docs` / `test` / `chore`", body)
@@ -553,7 +553,7 @@ class PolicyTests(unittest.TestCase):
                     "risks": [],
                 },
             },
-            "tiammomo",
+            "example-maintainer",
             policy=policy,
         )
         self.assertIn("## Summary", body)

@@ -8,34 +8,34 @@ from importlib.resources import files
 from pathlib import Path
 from unittest.mock import patch
 
-import reposteward
-from reposteward.core.runtime import installation_info
-from reposteward.plugins import bundle
-from reposteward.web.api.assets import load_assets
+import prharbor
+from prharbor.core.runtime import installation_info
+from prharbor.plugins import bundle
+from prharbor.web.api.assets import load_assets
 
 
 class PackageLayoutTests(unittest.TestCase):
     def test_all_shipped_modules_import_without_credentials_or_state(self):
         with (
             patch(
-                "reposteward.github.client.resolve_token",
+                "prharbor.github.client.resolve_token",
                 side_effect=AssertionError("offline import"),
             ),
             patch(
-                "reposteward.storage.store.Store.__init__",
+                "prharbor.storage.store.Store.__init__",
                 side_effect=AssertionError("no state on import"),
             ),
         ):
-            for module in pkgutil.walk_packages(reposteward.__path__, "reposteward."):
+            for module in pkgutil.walk_packages(prharbor.__path__, "prharbor."):
                 with self.subTest(module=module.name):
                     importlib.import_module(module.name)
 
     def test_runtime_location_and_bundled_resources_use_package_root(self):
         self.assertEqual(
             Path(installation_info()["module_path"]),
-            Path(reposteward.__file__).resolve().parent,
+            Path(prharbor.__file__).resolve().parent,
         )
-        root = files("reposteward")
+        root = files("prharbor")
         self.assertTrue(root.joinpath("schemas").is_dir())
         self.assertTrue(
             root.joinpath("data", "plugin-skills", "resume-task", "SKILL.md").is_file()

@@ -10,12 +10,12 @@ from unittest.mock import Mock, patch
 
 import test_external_tasks
 
-from reposteward.github.client import ConditionalRead, GitHubReadError
-from reposteward.github.sync import observations
-from reposteward.storage.store import Store
-from reposteward.tasks.local_operations import LocalOperations, OperationError
-from reposteward.web.overview import ProjectOverview
-from reposteward.web.workbench import Workbench
+from prharbor.github.client import ConditionalRead, GitHubReadError
+from prharbor.github.sync import observations
+from prharbor.storage.store import Store
+from prharbor.tasks.local_operations import LocalOperations, OperationError
+from prharbor.web.overview import ProjectOverview
+from prharbor.web.workbench import Workbench
 
 
 class LocalOperationTests(unittest.TestCase):

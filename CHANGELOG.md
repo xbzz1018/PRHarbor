@@ -16,16 +16,16 @@ claim that every historical change is listed.
 - Keep task context, checkpoints and verification evidence outside coding sessions.
 - Export four Codex skills and a workspace/account-pinned MCP connection through
   `plugin plan` and a separately reviewed `plugin export`.
-- Use `reposteward` as the default plugin instance name; use `reposteward-<project>`
+- Use `prharbor` as the default plugin instance name; use `prharbor-<project>`
   for additional workspaces. Existing instance names remain supported.
 
 ### Delivery and maintenance
 
-- Derive package metadata and runtime version from `src/reposteward/__init__.py`.
+- Derive package metadata and runtime version from `src/prharbor/__init__.py`.
 - Check wheel/sdist versions and packaged source/resources against the checkout before release;
   print artifact SHA256 values and optionally validate a release tag/changelog pair.
 - Include Chinese onboarding and the changelog in the source distribution.
-- Document initial installation, migration from `reposteward-local`, upgrades and rollback.
+- Document initial installation, migration from `prharbor-local`, upgrades and rollback.
 - Preserve reviewed Issue-to-PR, isolated verification, and separate publication gates.
 
 ### Limits

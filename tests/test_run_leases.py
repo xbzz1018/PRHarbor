@@ -8,8 +8,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import Mock
 
-from reposteward.storage.store import SCHEMA_VERSION, Store, StoreError
-from reposteward.workflows.pipeline import Pipeline
+from prharbor.storage.store import SCHEMA_VERSION, Store, StoreError
+from prharbor.workflows.pipeline import Pipeline
 
 
 class RunLeaseStoreTests(unittest.TestCase):

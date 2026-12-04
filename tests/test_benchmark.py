@@ -10,17 +10,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from reposteward.cli import main
-from reposteward.evaluation.benchmark import (
+from prharbor.cli import main
+from prharbor.evaluation.benchmark import (
     BENCHMARK_CATEGORIES,
     benchmark_manifest,
     run_benchmark,
     validate_benchmark_report,
 )
-from reposteward.evaluation.handoff_benchmark import handoff_gold, observe_handoff
+from prharbor.evaluation.handoff_benchmark import handoff_gold, observe_handoff
 
 
-class RepoStewardBenchTests(unittest.TestCase):
+class PRHarborBenchTests(unittest.TestCase):
     def test_complete_suite_passes_hard_gates_and_all_categories(self) -> None:
         report = run_benchmark()
 
@@ -46,7 +46,7 @@ class RepoStewardBenchTests(unittest.TestCase):
         identifiers = [value["id"] for value in manifest["scenarios"]]
 
         self.assertEqual(manifest["schema_version"], 1)
-        self.assertEqual(manifest["suite_id"], "repostewardbench-v0")
+        self.assertEqual(manifest["suite_id"], "prharborbench-v0")
         self.assertEqual(tuple(manifest["categories"]), BENCHMARK_CATEGORIES)
         self.assertEqual(len(identifiers), len(set(identifiers)))
 
@@ -124,7 +124,7 @@ class RepoStewardBenchTests(unittest.TestCase):
         wrong["open_work"] = []
         with (
             patch.dict(
-                "reposteward.evaluation.handoff_benchmark.OBSERVERS",
+                "prharbor.evaluation.handoff_benchmark.OBSERVERS",
                 {"late_bundle": lambda: wrong},
             ),
             self.assertRaisesRegex(AssertionError, "open_work"),

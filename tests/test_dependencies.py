@@ -8,17 +8,17 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from reposteward.core.config import RepositoryPolicy
-from reposteward.github.client import PullRequest
-from reposteward.maintenance.dependencies import (
+from prharbor.core.config import RepositoryPolicy
+from prharbor.github.client import PullRequest
+from prharbor.maintenance.dependencies import (
     build_dependency_plan,
     direct_dependency_requirements,
     parse_dependency_declarations,
     render_dependency_plan_text,
 )
-from reposteward.storage.store import Store
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.policy import PolicyError
+from prharbor.storage.store import Store
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.policy import PolicyError
 
 
 def _snapshot(numbers: list[int]) -> dict:
@@ -420,7 +420,7 @@ class DependencyAttestationPipelineTests(unittest.TestCase):
                 )
 
             with patch.dict(
-                os.environ, {"REPOSTEWARD_ENABLE_DEPENDENCY_ATTESTATION": "1"}
+                os.environ, {"PRHARBOR_ENABLE_DEPENDENCY_ATTESTATION": "1"}
             ):
                 confirmed = pipeline.attest_portfolio_dependency(
                     "owner/repo",

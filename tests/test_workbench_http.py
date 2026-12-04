@@ -14,9 +14,9 @@ from threading import Thread
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from reposteward.core.config import GitHubConfig
-from reposteward.tasks.external import TaskConflict
-from reposteward.web.server import LocalServer
+from prharbor.core.config import GitHubConfig
+from prharbor.tasks.external import TaskConflict
+from prharbor.web.server import LocalServer
 
 
 class WorkbenchHTTPTests(unittest.TestCase):
@@ -71,7 +71,7 @@ class WorkbenchHTTPTests(unittest.TestCase):
         self.assertIn("/#session=", self.server.url)
         status, headers, body = self.request("/", token=False)
         self.assertEqual(status, 200)
-        self.assertIn(b"RepoSteward", body)
+        self.assertIn(b"PRHarbor", body)
         self.assertNotIn(self.server.session.encode(), body)
         self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])

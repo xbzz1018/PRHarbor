@@ -5,15 +5,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from reposteward.agents.agent import CodexCliHarness
-from reposteward.agents.codex_sdk import CodexSdkHarness
-from reposteward.agents.harness import (
+from prharbor.agents.agent import CodexCliHarness
+from prharbor.agents.codex_sdk import CodexSdkHarness
+from prharbor.agents.harness import (
     CapabilitySupport,
     HarnessCapabilities,
     harness_capabilities,
 )
-from reposteward.core.config import AgentConfig, load_config
-from reposteward.core.doctor import run_doctor
+from prharbor.core.config import AgentConfig, load_config
+from prharbor.core.doctor import run_doctor
 
 
 class HarnessCapabilitiesTests(unittest.TestCase):
@@ -71,18 +71,18 @@ class HarnessCapabilitiesTests(unittest.TestCase):
         )
 
     def test_doctor_reports_the_adapter_manifest(self) -> None:
-        config = load_config(Path("examples/tiammomo.toml"), include_user=False)
+        config = load_config(Path("examples/maintainer.toml"), include_user=False)
         completed = SimpleNamespace(returncode=0, stdout="ok", stderr="")
 
         with (
-            patch("reposteward.core.doctor.shutil.which", return_value="/bin/tool"),
-            patch("reposteward.core.doctor.subprocess.run", return_value=completed),
+            patch("prharbor.core.doctor.shutil.which", return_value="/bin/tool"),
+            patch("prharbor.core.doctor.subprocess.run", return_value=completed),
             patch(
-                "reposteward.core.doctor.DockerVerifier.image_available",
+                "prharbor.core.doctor.DockerVerifier.image_available",
                 return_value=True,
             ),
             patch(
-                "reposteward.core.doctor.resolve_authentication",
+                "prharbor.core.doctor.resolve_authentication",
                 return_value=(None, "missing"),
             ),
         ):

@@ -1,6 +1,6 @@
 # GitHub maintenance in the local workbench
 
-Start `reposteward web` and open the session link printed by the command. From a
+Start `prharbor web` and open the session link printed by the command. From a
 registered project, select **GitHub 维护** and **同步 GitHub**. The command first
 persists a local operation, then reads GitHub through the configured REST client.
 The **本地操作** page shows progress, failures, retries and the execution history.
@@ -9,10 +9,10 @@ Reloading a page reads the local database. It does not schedule another GitHub s
 The workbench supports registered projects without a checkout or an execution
 policy when their host matches the configured GitHub API. Reading those projects
 does not grant permission to run code or submit contributions. Project onboarding
-continues to use `reposteward project link` until the separate import capability is
+continues to use `prharbor project link` until the separate import capability is
 available.
 
-Use `reposteward web --read-only` to disable local commands and queue consumption.
+Use `prharbor web --read-only` to disable local commands and queue consumption.
 The normal server resumes previously accepted local operations after restart. It
 never consumes native prepare, submit, merge or cleanup tasks, and never schedules
 periodic GitHub synchronization.
@@ -75,8 +75,8 @@ write. This capability performs no remote writes.
 This capability adds state schema 25, after task lifecycle and verification recovery.
 The browser and worker refuse an old database
 rather than migrating it implicitly. Stop processes using the state, inspect
-`reposteward state plan --expect-state-dir /absolute/state/directory`, then run
-`reposteward state upgrade` with that exact directory and the plan digest printed by
+`prharbor state plan --expect-state-dir /absolute/state/directory`, then run
+`prharbor state upgrade` with that exact directory and the plan digest printed by
 the plan. The existing upgrade service makes and verifies a backup before migration.
 An empty installation creates its database only after an explicit local command.
 

@@ -4,10 +4,10 @@
 幂等请求、领取租约和执行记录。它不创建独立调度器，也不发布 Issue/PR。
 
 ```sh
-reposteward operation --workspace /path/to/project start understanding --idempotency-key report-1 --focus "入口与测试"
-reposteward operation --workspace /path/to/project worker --once
-reposteward operation --workspace /path/to/project get OPERATION_ID
-reposteward operation --workspace /path/to/project wait OPERATION_ID --timeout 10
+prharbor operation --workspace /path/to/project start understanding --idempotency-key report-1 --focus "入口与测试"
+prharbor operation --workspace /path/to/project worker --once
+prharbor operation --workspace /path/to/project get OPERATION_ID
+prharbor operation --workspace /path/to/project wait OPERATION_ID --timeout 10
 ```
 
 理解报告需要此前显式执行过 `understand scan`，请求固定索引摘要；执行前源码或索引
@@ -28,7 +28,7 @@ Worker 是显式启动的独立进程，默认最多运行一小时，`--once` �
 取消使用最新 `revision` 和新的幂等键：
 
 ```sh
-reposteward operation --workspace /path/to/project cancel OPERATION_ID --expected-revision REVISION --idempotency-key cancel-1
+prharbor operation --workspace /path/to/project cancel OPERATION_ID --expected-revision REVISION --idempotency-key cancel-1
 ```
 
 排队中的操作原子取消；运行中的操作先记录 `cancel_requested`，执行器确认停止后

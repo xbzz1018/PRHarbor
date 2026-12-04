@@ -63,7 +63,7 @@ export function SettingsPage() {
             <h2>诊断建议</h2>
             <List items={result.next_actions} />
           </section>
-          <Command value="reposteward doctor --local" />
+          <Command value="prharbor doctor --local" />
           <p className="muted">
             配置改变后需重启工作台。本机会话最长有效 12 小时。
           </p>

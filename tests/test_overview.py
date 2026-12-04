@@ -10,11 +10,11 @@ from unittest.mock import Mock, patch
 import test_external_verification
 from test_projects import repository
 
-from reposteward.cli import main
-from reposteward.github.client import GitHubError
-from reposteward.maintenance.merge import MergeSnapshot, evaluate_merge
-from reposteward.storage.store import utc_now
-from reposteward.web.overview import ProjectOverview, render_overview
+from prharbor.cli import main
+from prharbor.github.client import GitHubError
+from prharbor.maintenance.merge import MergeSnapshot, evaluate_merge
+from prharbor.storage.store import utc_now
+from prharbor.web.overview import ProjectOverview, render_overview
 
 
 class OverviewTests(unittest.TestCase):
@@ -60,10 +60,10 @@ class OverviewTests(unittest.TestCase):
         (self.repo / "source.txt").write_text("dirty work\n")
         with (
             patch(
-                "reposteward.web.overview.GitHubClient",
+                "prharbor.web.overview.GitHubClient",
                 side_effect=AssertionError("authentication"),
             ),
-            patch("reposteward.cli.Pipeline", side_effect=AssertionError("Pipeline")),
+            patch("prharbor.cli.Pipeline", side_effect=AssertionError("Pipeline")),
         ):
             result = self.overview.show()
             self.assertEqual(
@@ -75,7 +75,7 @@ class OverviewTests(unittest.TestCase):
             )
             output = io.StringIO()
             with (
-                patch("reposteward.cli.load_config", return_value=self.config),
+                patch("prharbor.cli.load_config", return_value=self.config),
                 redirect_stdout(output),
             ):
                 self.assertEqual(main(["overview", "show", "--format", "text"]), 0)
@@ -130,7 +130,7 @@ class OverviewTests(unittest.TestCase):
         config = replace(self.config, state_dir=self.root / "new-state")
         overview = ProjectOverview(config)
         overview.registry.link(self.repo)
-        ledger = config.state_dir / "reposteward.sqlite3"
+        ledger = config.state_dir / "prharbor.sqlite3"
         result = overview.show()
         self.assertFalse(result["complete"])
         self.assertFalse(ledger.exists())

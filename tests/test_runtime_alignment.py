@@ -9,10 +9,10 @@ from unittest.mock import patch
 
 import test_plugin_diagnostics
 
-from reposteward.cli import main
-from reposteward.core.runtime_alignment import alignment_report
-from reposteward.plugins.diagnostics import PluginDiagnostics
-from reposteward.storage.store import SCHEMA_VERSION, Store
+from prharbor.cli import main
+from prharbor.core.runtime_alignment import alignment_report
+from prharbor.plugins.diagnostics import PluginDiagnostics
+from prharbor.storage.store import SCHEMA_VERSION, Store
 
 
 class RuntimeAlignmentTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class RuntimeAlignmentTests(unittest.TestCase):
             p: p.read_bytes() for p in self.config.state_dir.iterdir() if p.is_file()
         }
         with patch(
-            "reposteward.github.client.resolve_authentication",
+            "prharbor.github.client.resolve_authentication",
             side_effect=AssertionError("credentials"),
         ):
             report, ok = self.report()
@@ -45,7 +45,7 @@ class RuntimeAlignmentTests(unittest.TestCase):
         )
 
     def test_older_schema_and_missing_bundle_have_actionable_results(self):
-        path = self.config.state_dir / "reposteward.sqlite3"
+        path = self.config.state_dir / "prharbor.sqlite3"
         Store(path)
         with closing(sqlite3.connect(path)) as db:
             db.execute(f"PRAGMA user_version={SCHEMA_VERSION - 1}")
@@ -81,7 +81,7 @@ class RuntimeAlignmentTests(unittest.TestCase):
 
     def test_disabled_client_is_reported_separately_from_static_compatibility(self):
         (self.home / "config.toml").write_text(
-            '[plugins."reposteward-test@personal"]\nenabled = false\n'
+            '[plugins."prharbor-test@personal"]\nenabled = false\n'
         )
         report, ok = self.report()
         self.assertTrue(ok)
@@ -104,7 +104,7 @@ class RuntimeAlignmentTests(unittest.TestCase):
             str(self.home),
         ]
         with (
-            patch("reposteward.cli.load_config", return_value=self.config),
+            patch("prharbor.cli.load_config", return_value=self.config),
             redirect_stdout(output),
         ):
             code = main(args)
@@ -119,9 +119,7 @@ class RuntimeAlignmentTests(unittest.TestCase):
             ("--marketplace", str(self.market)),
         ):
             with (
-                patch(
-                    "reposteward.cli.load_config", side_effect=AssertionError("config")
-                ),
+                patch("prharbor.cli.load_config", side_effect=AssertionError("config")),
                 redirect_stdout(io.StringIO()),
             ):
                 self.assertEqual(

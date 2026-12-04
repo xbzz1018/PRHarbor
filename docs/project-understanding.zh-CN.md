@@ -1,6 +1,6 @@
 # 从陌生仓库到可回查的项目理解
 
-RepoSteward 的 `understand` 用于先理解整个项目，再缩小到一次改动的相关代码。
+PRHarbor 的 `understand` 用于先理解整个项目，再缩小到一次改动的相关代码。
 人可以直接阅读 Markdown；已有的 coding agent 通过同一份 JSON/MCP 事实继续解释。
 不需要把全仓代码一次性放进模型上下文，也不把模型的解释当成已验证的代码事实。
 
@@ -17,10 +17,10 @@ RepoSteward 的 `understand` 用于先理解整个项目，再缩小到一次改
 ## 开始阅读
 
 ```bash
-reposteward understand scan /path/to/project
-reposteward understand guide /path/to/project --mode contributor
-reposteward understand query /path/to/project 'delivery retry' --limit 8
-reposteward understand guide /path/to/project --format json
+prharbor understand scan /path/to/project
+prharbor understand guide /path/to/project --mode contributor
+prharbor understand query /path/to/project 'delivery retry' --limit 8
+prharbor understand guide /path/to/project --format json
 ```
 
 `scan` 是唯一会更新理解缓存的动作；不修改目标仓库。缓存使用独立 JSON 文件，
@@ -53,7 +53,7 @@ reposteward understand guide /path/to/project --format json
 从导览复制 `code:...` 证据 ID，按引用行号继续读：
 
 ```bash
-reposteward understand evidence /path/to/project code:FULL_DIGEST --start-line 40 --limit 80
+prharbor understand evidence /path/to/project code:FULL_DIGEST --start-line 40 --limit 80
 ```
 
 `FULL_DIGEST` 是导览返回的 64 位摘要，占位符不能直接运行。证据 ID 同时绑定工作区、文件和内容，
@@ -62,7 +62,7 @@ reposteward understand evidence /path/to/project code:FULL_DIGEST --start-line 4
 
 给已有 Agent 的建议任务：
 
-> 先读取 RepoSteward 项目导览，再查询这个 Issue 涉及的模块。按证据 ID 分段阅读实现与测试。
+> 先读取 PRHarbor 项目导览，再查询这个 Issue 涉及的模块。按证据 ID 分段阅读实现与测试。
 > 解释用户入口如何到达核心逻辑、数据如何流动、哪些边界影响这次修改。
 > 每条关键结论引用文件和行号；区分代码事实、文档声明与推断，说明尚未确认的问题。
 > 不将静态导入当作运行时执行链，也不将测试文件关联当作已经通过验证。

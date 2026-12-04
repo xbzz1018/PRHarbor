@@ -21,7 +21,7 @@ export type ReadModels = {
   "scan-plan": Schemas["ScanPlan"];
 };
 
-const storageKey = "reposteward-local-session";
+const storageKey = "prharbor-local-session";
 let token = "";
 
 export function legacyRoute(hash: string): string | undefined {
@@ -128,7 +128,7 @@ export async function command<K extends keyof Commands>(
   action: K,
   body: Commands[K][0],
 ): Promise<Commands[K][1]> {
-  const identity = "reposteward-command:" + action + ":" + JSON.stringify(body);
+  const identity = "prharbor-command:" + action + ":" + JSON.stringify(body);
   let key = commandKeys.get(identity);
   try {
     key = key || sessionStorage.getItem(identity) || undefined;

@@ -9,8 +9,8 @@ from unittest.mock import Mock, patch
 import test_workbench
 from fastapi.testclient import TestClient
 
-from reposteward.core.config import GitHubConfig
-from reposteward.web.api.app import LocalSession, create_app
+from prharbor.core.config import GitHubConfig
+from prharbor.web.api.app import LocalSession, create_app
 
 
 class WorkbenchASGITests(unittest.TestCase):
@@ -65,12 +65,10 @@ class WorkbenchASGITests(unittest.TestCase):
     def test_schema_can_be_exported_without_runtime_or_authentication(self):
         with (
             patch(
-                "reposteward.github.client.resolve_token",
+                "prharbor.github.client.resolve_token",
                 side_effect=AssertionError("auth"),
             ),
-            patch(
-                "reposteward.storage.store.Store", side_effect=AssertionError("store")
-            ),
+            patch("prharbor.storage.store.Store", side_effect=AssertionError("store")),
         ):
             schema = create_app().openapi()
         self.assertEqual(schema["openapi"], "3.1.0")

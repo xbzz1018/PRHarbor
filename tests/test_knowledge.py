@@ -9,12 +9,12 @@ from unittest.mock import patch
 
 import test_external_verification
 
-from reposteward.cli import main
-from reposteward.core.config import load_config
-from reposteward.integrations.mcp import ScopedBridge
-from reposteward.projects.knowledge import ProjectKnowledge
-from reposteward.tasks.external import TaskConflict
-from reposteward.workflows.policy import PolicyError
+from prharbor.cli import main
+from prharbor.core.config import load_config
+from prharbor.integrations.mcp import ScopedBridge
+from prharbor.projects.knowledge import ProjectKnowledge
+from prharbor.tasks.external import TaskConflict
+from prharbor.workflows.policy import PolicyError
 
 
 class KnowledgeTests(unittest.TestCase):
@@ -233,8 +233,8 @@ class KnowledgeTests(unittest.TestCase):
         self.promote(entry["id"])
         output = io.StringIO()
         with (
-            patch("reposteward.cli.load_config", return_value=self.config),
-            patch("reposteward.cli.Pipeline", side_effect=AssertionError("Pipeline")),
+            patch("prharbor.cli.load_config", return_value=self.config),
+            patch("prharbor.cli.Pipeline", side_effect=AssertionError("Pipeline")),
             redirect_stdout(output),
         ):
             self.assertEqual(

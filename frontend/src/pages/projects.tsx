@@ -131,7 +131,7 @@ export function ProjectsPage() {
       {query.data && !query.data.projects.length && (
         <Empty title="从一个项目开始">
           <Link to="/imports">贴 GitHub 链接或输入本地目录开始导入。</Link>
-          <Command value="reposteward project link /absolute/path/to/project" />
+          <Command value="prharbor project link /absolute/path/to/project" />
         </Empty>
       )}
       {!!query.data?.omitted && (

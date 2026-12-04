@@ -1,6 +1,5 @@
 .git
-.starfix
-.reposteward
+.prharbor
 .venv
 __pycache__
 *.pyc

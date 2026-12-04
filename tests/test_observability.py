@@ -10,13 +10,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from reposteward.agents.agent import _parse_metrics
-from reposteward.core.config import RunnerConfig, load_config
-from reposteward.core.models import CommandResult, VerificationResult
-from reposteward.storage.store import Store
-from reposteward.verification.verifier import DockerVerifier
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.review import compact_run
+from prharbor.agents.agent import _parse_metrics
+from prharbor.core.config import RunnerConfig, load_config
+from prharbor.core.models import CommandResult, VerificationResult
+from prharbor.storage.store import Store
+from prharbor.verification.verifier import DockerVerifier
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.review import compact_run
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,7 +77,7 @@ def _bind_test_context(store: Store, run_id: str) -> None:
             "harness": "codex-cli",
             "model": "",
             "created_at": "2026-08-20T00:00:00Z",
-            "generator": "reposteward",
+            "generator": "prharbor",
         },
     }
     store.save_context_run(
@@ -148,7 +148,7 @@ class VerificationLogTests(unittest.TestCase):
             root = Path(directory)
             log_path = root / "run" / "verification" / "01-command.log"
             with patch(
-                "reposteward.verification.verifier.subprocess.run",
+                "prharbor.verification.verifier.subprocess.run",
                 return_value=completed,
             ):
                 result = verifier._run_container(
@@ -252,9 +252,9 @@ class ReviewPacketTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             state_dir = Path(directory)
             config = replace(
-                load_config(ROOT / "examples" / "tiammomo.toml"), state_dir=state_dir
+                load_config(ROOT / "examples" / "maintainer.toml"), state_dir=state_dir
             )
-            store = Store(state_dir / "reposteward.sqlite3")
+            store = Store(state_dir / "prharbor.sqlite3")
             run_id = store.start_run("owner/repo", 7, "verification")
             log_path = state_dir / "runs" / run_id / "verification" / "01.log"
             log_path.parent.mkdir(parents=True)
@@ -292,9 +292,9 @@ class ReviewPacketTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             state_dir = Path(directory)
             config = replace(
-                load_config(ROOT / "examples" / "tiammomo.toml"), state_dir=state_dir
+                load_config(ROOT / "examples" / "maintainer.toml"), state_dir=state_dir
             )
-            store = Store(state_dir / "reposteward.sqlite3")
+            store = Store(state_dir / "prharbor.sqlite3")
             run_id = store.start_run("owner/repo", 7, "pull_request")
             _bind_test_context(store, run_id)
             store.update_run(

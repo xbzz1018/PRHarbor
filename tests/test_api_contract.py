@@ -8,11 +8,11 @@ from unittest.mock import patch
 
 from jsonschema import Draft202012Validator
 
-from reposteward.cli import main
-from reposteward.core.api_contract import error_details, tool_output_schema
-from reposteward.core.config import ConfigError
-from reposteward.tasks.external import TaskConflict
-from reposteward.workflows.policy import PolicyError
+from prharbor.cli import main
+from prharbor.core.api_contract import error_details, tool_output_schema
+from prharbor.core.config import ConfigError
+from prharbor.tasks.external import TaskConflict
+from prharbor.workflows.policy import PolicyError
 
 
 class MachineContractTests(unittest.TestCase):
@@ -24,9 +24,9 @@ class MachineContractTests(unittest.TestCase):
 
     def test_offline_discovery_never_loads_config_or_creates_store(self):
         with (
-            patch("reposteward.cli.load_config", side_effect=AssertionError("config")),
+            patch("prharbor.cli.load_config", side_effect=AssertionError("config")),
             patch(
-                "reposteward.storage.store.Store.__init__",
+                "prharbor.storage.store.Store.__init__",
                 side_effect=AssertionError("store"),
             ),
         ):
@@ -57,9 +57,7 @@ class MachineContractTests(unittest.TestCase):
                 self.assertNotIn("bad-secret", output)
 
     def test_config_error_is_redacted_and_not_retry_authority(self):
-        with patch(
-            "reposteward.cli.load_config", side_effect=ConfigError("secret-value")
-        ):
+        with patch("prharbor.cli.load_config", side_effect=ConfigError("secret-value")):
             code, output, errors = self.invoke("--json-envelope", "project", "list")
         result = json.loads(output)
         self.assertEqual((code, errors), (2, ""))
@@ -73,7 +71,7 @@ class MachineContractTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
 
     def test_long_lived_commands_are_rejected_before_configuration(self):
-        with patch("reposteward.cli.load_config", side_effect=AssertionError("config")):
+        with patch("prharbor.cli.load_config", side_effect=AssertionError("config")):
             for args in (("web",), ("mcp", "serve", "."), ("image", "build")):
                 with self.subTest(args=args):
                     code, output, errors = self.invoke("--json-envelope", *args)

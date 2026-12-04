@@ -4,8 +4,8 @@
 这时持久记录仍为 `running`，任务结束操作会继续阻塞。查询不隐式修改记录。
 
 ```sh
-reposteward verification reconcile-plan RUN_ID VERIFICATION_ID --reason '核查中断执行'
-reposteward verification reconcile RUN_ID VERIFICATION_ID --reason '核查中断执行' \
+prharbor verification reconcile-plan RUN_ID VERIFICATION_ID --reason '核查中断执行'
+prharbor verification reconcile RUN_ID VERIFICATION_ID --reason '核查中断执行' \
   --plan-digest REVIEWED_DIGEST --reviewed-by YOUR_LOGIN --idempotency-key UNIQUE_KEY
 ```
 

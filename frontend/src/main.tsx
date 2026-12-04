@@ -52,9 +52,9 @@ function App({ connected }: { connected: boolean }) {
       </a>
       <aside>
         <Link to="/" className="brand">
-          <span>R</span>
+          <span>PH</span>
           <div>
-            RepoSteward<small>本地维护工作台</small>
+            PRHarbor<small>Issue / PR 工作台</small>
           </div>
         </Link>
         <nav aria-label="主导航">
@@ -109,12 +109,12 @@ function App({ connected }: { connected: boolean }) {
           {!connected ? (
             <Empty title="连接你的本地工作空间">
               请使用终端打印的完整会话链接打开。
-              <Command value="reposteward web" />
+              <Command value="prharbor web" />
             </Empty>
           ) : session.error ? (
             <Notice>
               {session.error.message}
-              <Command value="reposteward web" />
+              <Command value="prharbor web" />
             </Notice>
           ) : (
             <PageBoundary key={location.pathname}>

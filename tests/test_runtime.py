@@ -10,15 +10,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from reposteward.cli import main
-from reposteward.core.config import load_config
-from reposteward.core.runtime import (
+from prharbor.cli import main
+from prharbor.core.config import load_config
+from prharbor.core.runtime import (
     inspect_database,
     installation_info,
     local_diagnostics,
 )
-from reposteward.projects.registry import PROJECT_SCHEMA_VERSION
-from reposteward.storage.store import SCHEMA_VERSION, Store
+from prharbor.projects.registry import PROJECT_SCHEMA_VERSION
+from prharbor.storage.store import SCHEMA_VERSION, Store
 
 
 class RuntimeTests(unittest.TestCase):
@@ -38,11 +38,11 @@ class RuntimeTests(unittest.TestCase):
             with (
                 patch("subprocess.run", side_effect=AssertionError("no processes")),
                 patch(
-                    "reposteward.storage.store.Store.__init__",
+                    "prharbor.storage.store.Store.__init__",
                     side_effect=AssertionError("no Store"),
                 ),
                 patch(
-                    "reposteward.github.client.resolve_token",
+                    "prharbor.github.client.resolve_token",
                     side_effect=AssertionError("no credentials"),
                 ),
             ):
@@ -66,7 +66,7 @@ class RuntimeTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             config = self.config(root)
-            path = config.state_dir / "reposteward.sqlite3"
+            path = config.state_dir / "prharbor.sqlite3"
             Store(path)
             for version, expected in (
                 (SCHEMA_VERSION, "compatible"),
@@ -124,7 +124,7 @@ class RuntimeTests(unittest.TestCase):
                 writer.commit()
                 before = {p.name: p.read_bytes() for p in path.parent.iterdir()}
                 with patch(
-                    "reposteward.core.runtime.sqlite3.connect",
+                    "prharbor.core.runtime.sqlite3.connect",
                     side_effect=AssertionError("no stale immutable read"),
                 ):
                     result = inspect_database(path, supported=22, required_tables=())
@@ -208,21 +208,19 @@ class RuntimeTests(unittest.TestCase):
             }
         )
         with patch(
-            "reposteward.core.runtime.metadata.distribution", return_value=distribution
+            "prharbor.core.runtime.metadata.distribution", return_value=distribution
         ):
             report = installation_info()
         self.assertEqual(report["source_revision"], "a" * 40)
         self.assertNotIn("SECRET", json.dumps(report))
         with patch(
-            "reposteward.core.runtime.metadata.distribution",
+            "prharbor.core.runtime.metadata.distribution",
             side_effect=metadata.PackageNotFoundError,
         ):
             self.assertFalse(installation_info()["metadata_available"])
 
     def test_version_cli_needs_no_config_and_local_doctor_handles_missing_config(self):
-        with patch(
-            "reposteward.cli.load_config", side_effect=AssertionError("no config")
-        ):
+        with patch("prharbor.cli.load_config", side_effect=AssertionError("no config")):
             with redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(main(["version"]), 0)
             self.assertIn("version", json.loads(output.getvalue()))
@@ -232,11 +230,11 @@ class RuntimeTests(unittest.TestCase):
             ):
                 main(["--version"])
             self.assertEqual(stopped.exception.code, 0)
-            self.assertTrue(output.getvalue().startswith("reposteward "))
+            self.assertTrue(output.getvalue().startswith("prharbor "))
         with (
             TemporaryDirectory() as directory,
             patch(
-                "reposteward.core.config.default_user_config_path",
+                "prharbor.core.config.default_user_config_path",
                 return_value=Path(directory) / "user.toml",
             ),
         ):
@@ -261,9 +259,9 @@ class RuntimeTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             config = self.config(Path(directory))
             with (
-                patch("reposteward.cli.load_config", return_value=config),
+                patch("prharbor.cli.load_config", return_value=config),
                 patch(
-                    "reposteward.cli.run_doctor", return_value=({"tools": {}}, True)
+                    "prharbor.cli.run_doctor", return_value=({"tools": {}}, True)
                 ) as doctor,
             ):
                 with redirect_stdout(io.StringIO()):

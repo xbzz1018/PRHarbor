@@ -8,15 +8,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from reposteward.core.config import RepositoryPolicy, StorageConfig
-from reposteward.storage import workspace_storage
-from reposteward.storage.workspace_storage import (
+from prharbor.core.config import RepositoryPolicy, StorageConfig
+from prharbor.storage import workspace_storage
+from prharbor.storage.workspace_storage import (
     delete_workspace,
     scan_workspaces,
     workspace_gc_inventory,
     workspace_statistics,
 )
-from reposteward.workflows.pipeline import Pipeline
+from prharbor.workflows.pipeline import Pipeline
 
 OLD_TIMESTAMP = 1_577_836_800
 OLD_ISO = "2020-01-01T00:00:00+00:00"
@@ -51,7 +51,7 @@ def create_workspace(
     workspace = root / "owner__repo" / name
     workspace.mkdir(parents=True)
     git(workspace, "init", "--quiet")
-    git(workspace, "config", "user.name", "RepoSteward Test")
+    git(workspace, "config", "user.name", "PRHarbor Test")
     git(workspace, "config", "user.email", "test@example.com")
     (workspace / "tracked.txt").write_text("retained source\n", encoding="utf-8")
     git(workspace, "add", "tracked.txt")
@@ -127,7 +127,7 @@ class WorkspaceStorageTests(unittest.TestCase):
             workspace, head = create_workspace(root)
 
             with patch(
-                "reposteward.storage.workspace_storage._git",
+                "prharbor.storage.workspace_storage._git",
                 wraps=workspace_storage._git,
             ) as git_command:
                 result = workspace_gc_inventory(
@@ -297,7 +297,7 @@ class WorkspaceGcPipelineTests(unittest.TestCase):
             pipeline.store = store
 
             plan = pipeline.storage_gc(repository="owner/repo")
-            with patch.dict("os.environ", {"REPOSTEWARD_ENABLE_GC": "1"}):
+            with patch.dict("os.environ", {"PRHARBOR_ENABLE_GC": "1"}):
                 applied = pipeline.storage_gc(repository="owner/repo", apply=True)
 
             workspace_exists = workspace.exists()

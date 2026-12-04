@@ -11,14 +11,14 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from reposteward.agents.agent import CodexCliHarness, build_harness_prompt
-from reposteward.agents.harness import SUPPORTED, HarnessCapabilities, create_harness
-from reposteward.context.budget import (
+from prharbor.agents.agent import CodexCliHarness, build_harness_prompt
+from prharbor.agents.harness import SUPPORTED, HarnessCapabilities, create_harness
+from prharbor.context.budget import (
     ContextBudgetError,
     build_follow_up_context,
     estimate_tokens,
 )
-from reposteward.context.pack import (
+from prharbor.context.pack import (
     MAX_HANDOFF_ITEM_CHARS,
     MAX_PROJECT_SKILLS,
     MAX_SKILL_FILE_BYTES,
@@ -30,14 +30,14 @@ from reposteward.context.pack import (
     repository_policy_digest,
     review_checkpoint,
 )
-from reposteward.context.repair_prompt import build_budgeted_repair_context_pack
-from reposteward.core.config import (
+from prharbor.context.repair_prompt import build_budgeted_repair_context_pack
+from prharbor.core.config import (
     AgentConfig,
     ConfigError,
     RepositoryPolicy,
     load_config,
 )
-from reposteward.core.models import (
+from prharbor.core.models import (
     AgentExecution,
     AgentMetrics,
     AgentResult,
@@ -46,10 +46,10 @@ from reposteward.core.models import (
     RepositoryInfo,
     VerificationResult,
 )
-from reposteward.core.protocol import validate_context_pack
-from reposteward.tasks.contract import issue_digest, review_contract
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.policy import DiffSummary
+from prharbor.core.protocol import validate_context_pack
+from prharbor.tasks.contract import issue_digest, review_contract
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.policy import DiffSummary
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -758,7 +758,7 @@ class HarnessContractTests(unittest.TestCase):
                 check=True,
             )
             config = replace(
-                load_config(ROOT / "examples" / "tiammomo.toml"),
+                load_config(ROOT / "examples" / "maintainer.toml"),
                 state_dir=root / "state",
             )
 
@@ -810,7 +810,7 @@ class HarnessContractTests(unittest.TestCase):
             pipeline.verifier.verify.return_value = VerificationResult(True, ())
 
             with patch(
-                "reposteward.workflows.pipeline.enforce_change_policy",
+                "prharbor.workflows.pipeline.enforce_change_policy",
                 return_value=DiffSummary(("src/example.py",), 3, 1),
             ):
                 first_packet = pipeline.prepare("skillnerds/xskill", 7)

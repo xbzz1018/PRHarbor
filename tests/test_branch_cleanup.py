@@ -8,18 +8,18 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from reposteward.core.config import RepositoryPolicy, load_config
-from reposteward.core.models import RepositoryInfo
-from reposteward.github.client import GitHubError, PullRequest
-from reposteward.maintenance.branch_cleanup import (
+from prharbor.core.config import RepositoryPolicy, load_config
+from prharbor.core.models import RepositoryInfo
+from prharbor.github.client import GitHubError, PullRequest
+from prharbor.maintenance.branch_cleanup import (
     build_branch_cleanup_plan,
     fresh_candidate_blockers,
     render_branch_cleanup_text,
 )
-from reposteward.storage.store import SCHEMA_VERSION, Store
-from reposteward.storage.workspace import WorkspaceError, WorkspaceManager
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.policy import PolicyError
+from prharbor.storage.store import SCHEMA_VERSION, Store
+from prharbor.storage.workspace import WorkspaceError, WorkspaceManager
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.policy import PolicyError
 
 ROOT = Path(__file__).parents[1]
 
@@ -377,7 +377,7 @@ class BranchCleanupPipelineTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         root = Path(self.temporary.name)
-        base = load_config(ROOT / "examples" / "tiammomo.toml")
+        base = load_config(ROOT / "examples" / "maintainer.toml")
         policy = RepositoryPolicy(
             name="owner/repo",
             mode="maintainer",
@@ -403,7 +403,7 @@ class BranchCleanupPipelineTests(unittest.TestCase):
 
     def _apply(self, digest: str, *, reviewed_by: str = "owner") -> dict:
         with patch.dict(
-            "os.environ", {"REPOSTEWARD_ENABLE_BRANCH_CLEANUP": "1"}, clear=False
+            "os.environ", {"PRHARBOR_ENABLE_BRANCH_CLEANUP": "1"}, clear=False
         ):
             return self.pipeline.apply_branch_cleanup(
                 "owner/repo", expected_digest=digest, reviewed_by=reviewed_by
@@ -518,7 +518,7 @@ class BranchCleanupPipelineTests(unittest.TestCase):
         with (
             patch.dict(
                 "os.environ",
-                {"REPOSTEWARD_ENABLE_BRANCH_CLEANUP": "1"},
+                {"PRHARBOR_ENABLE_BRANCH_CLEANUP": "1"},
                 clear=False,
             ),
             self.assertRaisesRegex(PolicyError, "reviewed-by"),
@@ -536,7 +536,7 @@ class NativeDeleteTests(unittest.TestCase):
         completed = subprocess.CompletedProcess([], 0, stdout="", stderr="")
         with (
             patch(
-                "reposteward.storage.workspace.subprocess.run", return_value=completed
+                "prharbor.storage.workspace.subprocess.run", return_value=completed
             ) as run,
             patch.dict("os.environ", {"GH_TOKEN": "secret"}),
         ):

@@ -3,16 +3,16 @@
 跨 CLI、MCP、HTTP、A2A 的交付范围与持久文档版本见
 [协议与兼容性索引](protocol-map.zh-CN.md)。本页详述主线已有的 CLI/MCP 机器接口。
 
-`reposteward capabilities` 离线列出当前安装的命令、数据 schema 和 MCP 输入/输出
+`prharbor capabilities` 离线列出当前安装的命令、数据 schema 和 MCP 输入/输出
 契约。它不加载账号配置、不检查认证、不创建数据库、不启动客户端。依赖可用与
 客户端实机通过分别表示；未实现的协议明确报告不支持。
 
 CLI 保留默认输出。自动化程序可在命令前显式选择版本 1 的 JSON envelope：
 
 ```sh
-reposteward --json-envelope capabilities
-reposteward --json-envelope version
-reposteward --json-envelope task inspect RUN_ID
+prharbor --json-envelope capabilities
+prharbor --json-envelope version
+prharbor --json-envelope task inspect RUN_ID
 ```
 
 结果为 `{"schema_version":1,"data":...,"error":null}`；参数错误和执行异常为

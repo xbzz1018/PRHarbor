@@ -7,13 +7,13 @@ from pathlib import Path
 
 from test_context import _candidate
 
-from reposteward.agents.agent import build_harness_prompt
-from reposteward.context.budget import ContextBudgetError, estimate_tokens
-from reposteward.context.pack import build_context_pack
-from reposteward.context.prompt_budget import fit_context
-from reposteward.core.config import RepositoryPolicy
-from reposteward.core.protocol import ProtocolValidationError, validate_context_pack
-from reposteward.tasks.contract import digest, issue_digest, review_contract
+from prharbor.agents.agent import build_harness_prompt
+from prharbor.context.budget import ContextBudgetError, estimate_tokens
+from prharbor.context.pack import build_context_pack
+from prharbor.context.prompt_budget import fit_context
+from prharbor.core.config import RepositoryPolicy
+from prharbor.core.protocol import ProtocolValidationError, validate_context_pack
+from prharbor.tasks.contract import digest, issue_digest, review_contract
 
 
 class TaskContractTests(unittest.TestCase):
@@ -148,7 +148,7 @@ class TaskContractTests(unittest.TestCase):
             )
         )
         source = next(
-            value for value in pack.sources if value.kind == "reposteward_checkpoint"
+            value for value in pack.sources if value.kind == "prharbor_checkpoint"
         )
         self.assertEqual(source.digest, digest(checkpoint))
 

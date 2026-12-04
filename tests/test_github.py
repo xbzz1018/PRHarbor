@@ -7,8 +7,8 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from reposteward.core.config import GitHubConfig
-from reposteward.github.client import GitHubClient, GitHubError, resolve_authentication
+from prharbor.core.config import GitHubConfig
+from prharbor.github.client import GitHubClient, GitHubError, resolve_authentication
 
 
 class StubGitHubClient(GitHubClient):
@@ -48,8 +48,8 @@ class GitHubApprovalTests(unittest.TestCase):
 
 
 class GitHubAuthenticationTests(unittest.TestCase):
-    @patch("reposteward.github.client.shutil.which", return_value="/usr/bin/gh")
-    @patch("reposteward.github.client.subprocess.run")
+    @patch("prharbor.github.client.shutil.which", return_value="/usr/bin/gh")
+    @patch("prharbor.github.client.subprocess.run")
     def test_gh_oauth_is_used_when_environment_token_is_absent(
         self, run: Any, _which: Any
     ) -> None:
@@ -303,7 +303,9 @@ class GitHubCompetingWorkTests(unittest.TestCase):
             ], None
 
         with patch.object(client, "_request", side_effect=request):
-            conflicts = client.competing_work("owner/repo", 7, own_login="tiammomo")
+            conflicts = client.competing_work(
+                "owner/repo", 7, own_login="example-maintainer"
+            )
 
         self.assertEqual(
             {value.kind for value in conflicts},
@@ -791,9 +793,9 @@ class GitHubPullRequestTests(unittest.TestCase):
             "state": "closed",
             "draft": False,
             "head": {
-                "ref": "tiammomo/docs/example",
+                "ref": "example-maintainer/docs/example",
                 "sha": "a" * 40,
-                "repo": {"owner": {"login": "tiammomo"}},
+                "repo": {"owner": {"login": "example-maintainer"}},
             },
             "base": {"ref": "main"},
         }
@@ -805,8 +807,8 @@ class GitHubPullRequestTests(unittest.TestCase):
             result = client.reopen_pull_request(
                 "owner/repo",
                 12,
-                owner="tiammomo",
-                branch="tiammomo/docs/example",
+                owner="example-maintainer",
+                branch="example-maintainer/docs/example",
                 base="main",
                 title="docs: example",
                 body="Closes #1",
@@ -833,7 +835,7 @@ class GitHubPullRequestTests(unittest.TestCase):
             "head": {
                 "ref": "other/branch",
                 "sha": "a" * 40,
-                "repo": {"owner": {"login": "tiammomo"}},
+                "repo": {"owner": {"login": "example-maintainer"}},
             },
             "base": {"ref": "main"},
         }
@@ -845,8 +847,8 @@ class GitHubPullRequestTests(unittest.TestCase):
             client.reopen_pull_request(
                 "owner/repo",
                 12,
-                owner="tiammomo",
-                branch="tiammomo/docs/example",
+                owner="example-maintainer",
+                branch="example-maintainer/docs/example",
                 base="main",
                 title="docs: example",
                 body="Closes #1",

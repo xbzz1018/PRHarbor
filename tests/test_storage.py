@@ -7,9 +7,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from reposteward.core.config import RepositoryPolicy, StorageConfig
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.policy import PolicyError
+from prharbor.core.config import RepositoryPolicy, StorageConfig
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.policy import PolicyError
 
 
 class StubStore:
@@ -163,7 +163,7 @@ class StorageGcTests(unittest.TestCase):
                 pipeline.storage_gc(repository="owner/repo", apply=True)
             self.assertTrue(log.exists())
 
-            with patch.dict("os.environ", {"REPOSTEWARD_ENABLE_GC": "1"}):
+            with patch.dict("os.environ", {"PRHARBOR_ENABLE_GC": "1"}):
                 result = pipeline.storage_gc(repository="owner/repo", apply=True)
 
             self.assertFalse(log.exists())

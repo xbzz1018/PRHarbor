@@ -1,15 +1,15 @@
 # 源码目录与模块归属
 
-仓库目录 `RepoSteward/` 是整个项目，包含文档、测试、构建配置和源码；
-`src/reposteward/` 是安装后由 Python 导入的包。两者同名是标准的 **src layout**，
+仓库目录 `PRHarbor/` 是整个项目，包含文档、测试、构建配置和源码；
+`src/prharbor/` 是安装后由 Python 导入的包。两者同名是标准的 **src layout**，
 不是嵌套了两个项目。保留这层隔离，可以避免源码目录意外替代安装包被导入。
-命令名、发行包名和 Python 包名都保持 `reposteward`。
+命令名、发行包名和 Python 包名都保持 `prharbor`。
 
 包根目录只保留 `__init__.py`（版本及元数据）和 `cli.py`（命令入口）。
-入口仍是 `reposteward` 和 `python -m reposteward.cli`，MCP 与插件的启动配置不变。
+入口仍是 `prharbor` 和 `python -m prharbor.cli`，MCP 与插件的启动配置不变。
 
 ```text
-src/reposteward/
+src/prharbor/
 ├── __init__.py
 ├── cli.py
 ├── core/           # 配置、协议类型、机器契约、安装与诊断
@@ -67,14 +67,14 @@ src/reposteward/
 
 - 优先放入负责该行为的子包；只有程序入口和包元数据放在包根。
 - `__init__.py` 保持轻量，不批量导入模块或触发配置、数据库和网络访问。
-- 跨包显式导入实现模块，例如 `from reposteward.projects.registry import ProjectRegistry`。
+- 跨包显式导入实现模块，例如 `from prharbor.projects.registry import ProjectRegistry`。
   不增加同名转发文件、通配导出或动态导入别名来保留旧的平铺结构。
 - 不为每个类再建一层目录，也不把领域逻辑塞入通用 `utils`；同一能力的服务、回执和恢复模块可放在一起。
 - 凭据、状态及公开写入仍由原有服务和门禁控制；移动文件不改变服务职责和权限。
-- 随包资源通过 `importlib.resources.files("reposteward")` 定位。插件运行时摘要递归覆盖
+- 随包资源通过 `importlib.resources.files("prharbor")` 定位。插件运行时摘要递归覆盖
   所有子包的 Python 源码，忽略字节码缓存。
 
-这是内部实现路径的调整，旧的 `reposteward.config` 等内部 Python 导入路径不再提供。
+这是内部实现路径的调整，旧的 `prharbor.config` 等内部 Python 导入路径不再提供。
 现有 CLI、机器响应、MCP 工具、插件启动命令、配置和数据库格式保持不变。
 持有旧安装的插件继续使用其原安装；更新后需要重新导出插件包，不能复用旧运行时摘要。
 

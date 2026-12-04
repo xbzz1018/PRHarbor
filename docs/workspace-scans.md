@@ -36,4 +36,4 @@ The API exposes `GET /api/v1/scan-plan` and
 `POST /api/v1/commands/workspaces/scan`. The latter requires the local session,
 Origin, idempotency key and exact preview revision. Read-only sessions can preview
 but cannot enqueue. No endpoint accepts a shell command or an arbitrary index
-output path. The existing `reposteward understand scan` CLI remains available.
+output path. The existing `prharbor understand scan` CLI remains available.

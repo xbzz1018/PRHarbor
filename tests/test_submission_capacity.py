@@ -10,12 +10,12 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from reposteward.core.config import RepositoryPolicy
-from reposteward.github.client import GitHubError, PullRequest
-from reposteward.storage.store import RunLease, StoreError
-from reposteward.storage.workspace import WorkspaceError
-from reposteward.workflows.pipeline import Pipeline
-from reposteward.workflows.policy import PolicyError
+from prharbor.core.config import RepositoryPolicy
+from prharbor.github.client import GitHubError, PullRequest
+from prharbor.storage.store import RunLease, StoreError
+from prharbor.storage.workspace import WorkspaceError
+from prharbor.workflows.pipeline import Pipeline
+from prharbor.workflows.policy import PolicyError
 
 
 def _pull(number: int, *, author: str = "alice", draft: bool = False) -> PullRequest:
@@ -321,9 +321,9 @@ class SubmissionCapacityTests(unittest.TestCase):
 
         pipeline.workspaces.push.side_effect = push
         with (
-            patch.dict(os.environ, {"REPOSTEWARD_ENABLE_SUBMIT": "1"}),
-            patch("reposteward.workflows.pipeline.resolve_token", return_value="token"),
-            patch("reposteward.workflows.pipeline.GitHubClient", return_value=client),
+            patch.dict(os.environ, {"PRHARBOR_ENABLE_SUBMIT": "1"}),
+            patch("prharbor.workflows.pipeline.resolve_token", return_value="token"),
+            patch("prharbor.workflows.pipeline.GitHubClient", return_value=client),
         ):
             return pipeline.submit(
                 "owner/repo",
@@ -331,6 +331,38 @@ class SubmissionCapacityTests(unittest.TestCase):
                 reviewed_by="alice",
                 reopen_pull_request=reopen,
             )
+
+    def test_submit_requires_explicit_product_gate_before_authentication(self) -> None:
+        for value in (None, "", "0", "true", "yes"):
+            with self.subTest(value=value):
+                pipeline = self.pipeline()
+                environment = {"OTHER_TOOL_ENABLE_SUBMIT": "1"}
+                if value is not None:
+                    environment["PRHARBOR_ENABLE_SUBMIT"] = value
+                with (
+                    patch.dict(os.environ, environment, clear=True),
+                    patch("prharbor.workflows.pipeline.resolve_token") as token,
+                    patch("prharbor.workflows.pipeline.GitHubClient") as client,
+                    self.assertRaisesRegex(PolicyError, "submission is disabled"),
+                ):
+                    pipeline.submit("owner/repo", 42, reviewed_by="alice")
+                token.assert_not_called()
+                client.assert_not_called()
+                pipeline.gate_status.assert_not_called()
+                pipeline.workspaces.push.assert_not_called()
+
+    def test_submit_rejects_wrong_reviewer_before_authentication(self) -> None:
+        pipeline = self.pipeline()
+        with (
+            patch.dict(os.environ, {"PRHARBOR_ENABLE_SUBMIT": "1"}, clear=True),
+            patch("prharbor.workflows.pipeline.resolve_token") as token,
+            patch("prharbor.workflows.pipeline.GitHubClient") as client,
+            self.assertRaisesRegex(PolicyError, "--reviewed-by must attest"),
+        ):
+            pipeline.submit("owner/repo", 42, reviewed_by="someone-else")
+        token.assert_not_called()
+        client.assert_not_called()
+        pipeline.workspaces.push.assert_not_called()
 
     def test_new_pull_is_blocked_at_capacity_before_any_public_write(self) -> None:
         pipeline = self.pipeline()
@@ -384,7 +416,7 @@ class SubmissionCapacityTests(unittest.TestCase):
     def test_delayed_updated_pull_head_converges_without_repeating_push(self) -> None:
         pipeline, client, old = self.delayed_update()
         client.pull_request = Mock(side_effect=[old, replace(old, head_sha=self.head)])
-        with patch("reposteward.workflows.pipeline.time.sleep") as sleep:
+        with patch("prharbor.workflows.pipeline.time.sleep") as sleep:
             result = self.submit(pipeline, client)
         self.assertEqual(result["pr_number"], old.number)
         self.assertTrue(result["public_write"])
@@ -397,7 +429,7 @@ class SubmissionCapacityTests(unittest.TestCase):
     def test_updated_pull_already_current_does_not_wait(self) -> None:
         pipeline, client, old = self.delayed_update()
         client.pull_request = Mock(return_value=replace(old, head_sha=self.head))
-        with patch("reposteward.workflows.pipeline.time.sleep") as sleep:
+        with patch("prharbor.workflows.pipeline.time.sleep") as sleep:
             self.submit(pipeline, client)
         client.pull_request.assert_called_once()
         sleep.assert_not_called()
@@ -408,7 +440,7 @@ class SubmissionCapacityTests(unittest.TestCase):
         pipeline, client, old = self.delayed_update()
         client.pull_request = Mock(return_value=old)
         with (
-            patch("reposteward.workflows.pipeline.time.sleep") as sleep,
+            patch("prharbor.workflows.pipeline.time.sleep") as sleep,
             self.assertRaisesRegex(
                 PolicyError, "branch publication succeeded.*metadata"
             ),
@@ -423,7 +455,7 @@ class SubmissionCapacityTests(unittest.TestCase):
         )
         self.assertEqual(client.create_calls, 0)
         pipeline.workspaces.push.reset_mock()
-        with patch("reposteward.workflows.pipeline.time.sleep") as sleep:
+        with patch("prharbor.workflows.pipeline.time.sleep") as sleep:
             result = self.submit(pipeline, client)
         self.assertFalse(result["public_write"])
         pipeline.workspaces.push.assert_not_called()
@@ -444,7 +476,7 @@ class SubmissionCapacityTests(unittest.TestCase):
                 pipeline, client, old = self.delayed_update()
                 client.pull_request = Mock(return_value=replace(old, **changes))
                 with (
-                    patch("reposteward.workflows.pipeline.time.sleep") as sleep,
+                    patch("prharbor.workflows.pipeline.time.sleep") as sleep,
                     self.assertRaisesRegex(PolicyError, "conflicting"),
                 ):
                     self.submit(pipeline, client)
@@ -464,7 +496,7 @@ class SubmissionCapacityTests(unittest.TestCase):
 
         client.pull_request = Mock(side_effect=read)
         with (
-            patch("reposteward.workflows.pipeline.time.sleep") as sleep,
+            patch("prharbor.workflows.pipeline.time.sleep") as sleep,
             self.assertRaisesRegex(StoreError, "lease lost"),
         ):
             self.submit(pipeline, client)
@@ -482,7 +514,7 @@ class SubmissionCapacityTests(unittest.TestCase):
             )
 
         with (
-            patch("reposteward.workflows.pipeline.time.sleep", side_effect=lose_lease),
+            patch("prharbor.workflows.pipeline.time.sleep", side_effect=lose_lease),
             self.assertRaisesRegex(StoreError, "lease lost"),
         ):
             self.submit(pipeline, client)

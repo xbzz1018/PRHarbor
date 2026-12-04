@@ -21,9 +21,9 @@ class ReleaseCheckTests(unittest.TestCase):
         self.dist = self.root / "dist"
         self.dist.mkdir()
         files = {
-            "pyproject.toml": '[project]\ndynamic = ["version"]\n[tool.hatch.version]\npath = "src/reposteward/__init__.py"\n',
-            "src/reposteward/__init__.py": '__version__ = "0.1.0"\n',
-            "src/reposteward/data/plugin-skills/understand-project/SKILL.md": "project reading skill\n",
+            "pyproject.toml": '[project]\ndynamic = ["version"]\n[tool.hatch.version]\npath = "src/prharbor/__init__.py"\n',
+            "src/prharbor/__init__.py": '__version__ = "0.1.0"\n',
+            "src/prharbor/data/plugin-skills/understand-project/SKILL.md": "project reading skill\n",
             "CHANGELOG.md": "## [Unreleased]\n",
         }
         for name in (
@@ -40,26 +40,26 @@ class ReleaseCheckTests(unittest.TestCase):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(data)
-        metadata = b"Name: reposteward\nVersion: 0.1.0\n"
+        metadata = b"Name: prharbor\nVersion: 0.1.0\n"
         self.wheel = {
             k.removeprefix("src/"): v.encode()
             for k, v in files.items()
             if k.startswith("src/")
         }
-        self.wheel["reposteward/data/Dockerfile.runner"] = files[
+        self.wheel["prharbor/data/Dockerfile.runner"] = files[
             "docker/Dockerfile.runner"
         ].encode()
-        self.wheel["reposteward-0.1.0.dist-info/METADATA"] = metadata
-        self.sdist = {"reposteward-0.1.0/" + k: v.encode() for k, v in files.items()}
-        self.sdist["reposteward-0.1.0/PKG-INFO"] = metadata
+        self.wheel["prharbor-0.1.0.dist-info/METADATA"] = metadata
+        self.sdist = {"prharbor-0.1.0/" + k: v.encode() for k, v in files.items()}
+        self.sdist["prharbor-0.1.0/PKG-INFO"] = metadata
 
     def build(self):
         with zipfile.ZipFile(
-            self.dist / "reposteward-0.1.0-py3-none-any.whl", "w"
+            self.dist / "prharbor-0.1.0-py3-none-any.whl", "w"
         ) as archive:
             for name, data in self.wheel.items():
                 archive.writestr(name, data)
-        with tarfile.open(self.dist / "reposteward-0.1.0.tar.gz", "w:gz") as archive:
+        with tarfile.open(self.dist / "prharbor-0.1.0.tar.gz", "w:gz") as archive:
             for name, data in self.sdist.items():
                 item = tarfile.TarInfo(name)
                 item.size = len(data)
@@ -74,25 +74,25 @@ class ReleaseCheckTests(unittest.TestCase):
 
     def test_stale_metadata_is_rejected(self):
         for target, name in (
-            (self.wheel, "reposteward-0.1.0.dist-info/METADATA"),
-            (self.sdist, "reposteward-0.1.0/PKG-INFO"),
+            (self.wheel, "prharbor-0.1.0.dist-info/METADATA"),
+            (self.sdist, "prharbor-0.1.0/PKG-INFO"),
         ):
             with self.subTest(name=name):
                 original = target[name]
-                target[name] = b"Name: reposteward\nVersion: 9.0.0\n"
+                target[name] = b"Name: prharbor\nVersion: 9.0.0\n"
                 self.build()
                 with self.assertRaisesRegex(ValueError, "metadata"):
                     check(self.root, self.dist)
                 target[name] = original
 
     def test_missing_skill_and_stale_sdist_documentation_are_rejected(self):
-        name = "reposteward/data/plugin-skills/understand-project/SKILL.md"
+        name = "prharbor/data/plugin-skills/understand-project/SKILL.md"
         original = self.wheel.pop(name)
         self.build()
         with self.assertRaisesRegex(ValueError, "wheel missing"):
             check(self.root, self.dist)
         self.wheel[name] = original
-        self.sdist["reposteward-0.1.0/README.zh-CN.md"] = b"old docs"
+        self.sdist["prharbor-0.1.0/README.zh-CN.md"] = b"old docs"
         self.build()
         with self.assertRaisesRegex(ValueError, "sdist missing"):
             check(self.root, self.dist)
@@ -105,7 +105,7 @@ class ReleaseCheckTests(unittest.TestCase):
             check(self.root, self.dist, "v0.1.0")
         data = "## [0.1.0] - 2026-09-18\n"
         (self.root / "CHANGELOG.md").write_text(data)
-        self.sdist["reposteward-0.1.0/CHANGELOG.md"] = data.encode()
+        self.sdist["prharbor-0.1.0/CHANGELOG.md"] = data.encode()
         self.build()
         self.assertEqual(check(self.root, self.dist, "v0.1.0")["tag"], "v0.1.0")
 
@@ -117,8 +117,8 @@ class ReleaseCheckTests(unittest.TestCase):
 
     def test_sdist_links_are_rejected_without_extraction(self):
         self.build()
-        with tarfile.open(self.dist / "reposteward-0.1.0.tar.gz", "w:gz") as archive:
-            item = tarfile.TarInfo("reposteward-0.1.0/link")
+        with tarfile.open(self.dist / "prharbor-0.1.0.tar.gz", "w:gz") as archive:
+            item = tarfile.TarInfo("prharbor-0.1.0/link")
             item.type = tarfile.SYMTYPE
             item.linkname = "/outside"
             archive.addfile(item)

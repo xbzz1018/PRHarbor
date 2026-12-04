@@ -12,14 +12,14 @@ from unittest.mock import patch
 import test_external_tasks
 from test_projects import repository
 
-from reposteward.cli import main
-from reposteward.integrations.mcp import ScopedBridge
-from reposteward.projects.registry import ProjectError
-from reposteward.storage.store import Store, StoreError
-from reposteward.tasks.external import TaskConflict
-from reposteward.web.overview import ProjectOverview
-from reposteward.web.workbench import Workbench
-from reposteward.workflows.lifecycle import build_lifecycle_trace
+from prharbor.cli import main
+from prharbor.integrations.mcp import ScopedBridge
+from prharbor.projects.registry import ProjectError
+from prharbor.storage.store import Store, StoreError
+from prharbor.tasks.external import TaskConflict
+from prharbor.web.overview import ProjectOverview
+from prharbor.web.workbench import Workbench
+from prharbor.workflows.lifecycle import build_lifecycle_trace
 
 
 class WorkbenchTests(unittest.TestCase):
@@ -58,7 +58,7 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(response["context"]["open_work"], ["Handle empty input"])
         output = io.StringIO()
         with (
-            patch("reposteward.cli.load_config", return_value=self.config),
+            patch("prharbor.cli.load_config", return_value=self.config),
             redirect_stdout(output),
         ):
             self.assertEqual(main(["task", "context", run_id, "--live"]), 0)
@@ -79,7 +79,7 @@ class WorkbenchTests(unittest.TestCase):
     def test_reads_do_not_write_authenticate_or_start_pipeline(self):
         paths = [
             self.config.state_dir / name
-            for name in ("reposteward.sqlite3", "projects.sqlite3")
+            for name in ("prharbor.sqlite3", "projects.sqlite3")
         ]
         before = [p.read_bytes() for p in paths]
         initialize = Store.__init__
@@ -91,12 +91,12 @@ class WorkbenchTests(unittest.TestCase):
         with (
             patch.object(Store, "__init__", guarded),
             patch(
-                "reposteward.github.client.resolve_token",
+                "prharbor.github.client.resolve_token",
                 side_effect=AssertionError("auth"),
             ),
-            patch("reposteward.cli.Pipeline", side_effect=AssertionError("Pipeline")),
+            patch("prharbor.cli.Pipeline", side_effect=AssertionError("Pipeline")),
             patch(
-                "reposteward.web.overview.GitHubClient",
+                "prharbor.web.overview.GitHubClient",
                 side_effect=AssertionError("network"),
             ),
         ):
@@ -171,7 +171,7 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(app.overview()["projects"], [])
         self.assertEqual(app.settings()["databases"]["tasks"]["status"], "missing")
         self.assertFalse((self.root / "missing").exists())
-        path = self.config.state_dir / "reposteward.sqlite3"
+        path = self.config.state_dir / "prharbor.sqlite3"
         with closing(sqlite3.connect(path)) as db:
             db.execute("PRAGMA user_version=99")
         before = path.read_bytes()
@@ -224,9 +224,9 @@ class WorkbenchTests(unittest.TestCase):
 
     def test_cli_web_uses_explicit_scope_without_pipeline(self):
         with (
-            patch("reposteward.cli.load_config", return_value=self.config),
-            patch("reposteward.cli.Pipeline", side_effect=AssertionError("Pipeline")),
-            patch("reposteward.web.server.serve") as serve,
+            patch("prharbor.cli.load_config", return_value=self.config),
+            patch("prharbor.cli.Pipeline", side_effect=AssertionError("Pipeline")),
+            patch("prharbor.web.server.serve") as serve,
         ):
             self.assertEqual(
                 main(

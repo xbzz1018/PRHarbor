@@ -173,7 +173,7 @@ function PullDetail({
       )}
       {arr(item.native_runs).length > 0 && (
         <div>
-          <p>关联的 RepoSteward 任务记录：</p>
+          <p>关联的 PRHarbor 任务记录：</p>
           {arr(item.native_runs).map((raw) => {
             const run = obj(raw);
             return (

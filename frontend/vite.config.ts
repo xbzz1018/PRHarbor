@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 // browser's local session capability; it never reads GitHub credentials.
 function localBoundary(): Plugin {
   return {
-    name: "reposteward-local-development",
+    name: "prharbor-local-development",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const origin = req.headers.origin;
@@ -28,7 +28,7 @@ function localBoundary(): Plugin {
 
 export default defineConfig(({ command }) => {
   const target = new URL(
-    process.env.REPOSTEWARD_DEV_BACKEND || "http://127.0.0.1:8787",
+    process.env.PRHARBOR_DEV_BACKEND || "http://127.0.0.1:8787",
   );
   if (
     command === "serve" &&
@@ -40,7 +40,7 @@ export default defineConfig(({ command }) => {
       target.search ||
       target.hash)
   ) {
-    throw new Error("REPOSTEWARD_DEV_BACKEND must be a loopback HTTP origin");
+    throw new Error("PRHARBOR_DEV_BACKEND must be a loopback HTTP origin");
   }
   return {
     plugins: [localBoundary(), react()],

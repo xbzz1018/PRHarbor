@@ -4,10 +4,9 @@ __pycache__/
 .coverage
 .pytest_cache/
 .ruff_cache/
-.starfix/
-.reposteward/
-.reposteward.toml
-reposteward.local.toml
+.prharbor/
+.prharbor.toml
+prharbor.local.toml
 dist/
 build/
 *.egg-info/
@@ -20,3 +19,4 @@ frontend/test-results/
 .env.*
 *.sqlite
 *.sqlite3
+.local-validation/

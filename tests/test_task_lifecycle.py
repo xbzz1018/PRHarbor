@@ -13,15 +13,15 @@ import test_external_tasks
 import test_external_verification
 from test_projects import git, repository
 
-from reposteward.cli import main
-from reposteward.integrations.mcp import ScopedBridge
-from reposteward.projects.registry import canonical_digest
-from reposteward.storage.store import Store, StoreError
-from reposteward.tasks.external import TaskConflict
-from reposteward.tasks.lifecycle import TaskLifecycle
-from reposteward.tasks.lifecycle_store import TaskLifecycleRecords
-from reposteward.web.workbench import Workbench
-from reposteward.workflows.policy import PolicyError
+from prharbor.cli import main
+from prharbor.integrations.mcp import ScopedBridge
+from prharbor.projects.registry import canonical_digest
+from prharbor.storage.store import Store, StoreError
+from prharbor.tasks.external import TaskConflict
+from prharbor.tasks.lifecycle import TaskLifecycle
+from prharbor.tasks.lifecycle_store import TaskLifecycleRecords
+from prharbor.web.workbench import Workbench
+from prharbor.workflows.policy import PolicyError
 
 
 class TaskLifecycleTests(unittest.TestCase):
@@ -93,7 +93,7 @@ class TaskLifecycleTests(unittest.TestCase):
         before = self.service.inspect(self.task["run_id"])
         raw = self.service.path.read_bytes()
         with patch(
-            "reposteward.github.client.GitHubClient",
+            "prharbor.github.client.GitHubClient",
             side_effect=AssertionError("offline"),
         ):
             plan = self.plan()
@@ -128,7 +128,7 @@ class TaskLifecycleTests(unittest.TestCase):
         mcp = bridge.call("context", {"run_id": self.task["run_id"]})
         web = Workbench(self.config).task(self.task["project_id"], self.task["run_id"])
         with (
-            patch("reposteward.cli.load_config", return_value=self.config),
+            patch("prharbor.cli.load_config", return_value=self.config),
             redirect_stdout(io.StringIO()) as stdout,
         ):
             self.assertEqual(
@@ -267,7 +267,7 @@ class TaskLifecycleTests(unittest.TestCase):
         plan = self.plan()
         with (
             patch(
-                "reposteward.storage.store.Store.update_run",
+                "prharbor.storage.store.Store.update_run",
                 side_effect=RuntimeError("interrupted"),
             ),
             self.assertRaises(RuntimeError),
@@ -314,7 +314,7 @@ class TaskLifecycleTests(unittest.TestCase):
             "--reason",
             "Reviewed outcome",
         ]
-        with patch("reposteward.cli.load_config", return_value=self.config):
+        with patch("prharbor.cli.load_config", return_value=self.config):
             with redirect_stdout(io.StringIO()) as stdout:
                 self.assertEqual(main(["task", "resolve-plan", *args]), 0)
             plan = json.loads(stdout.getvalue())

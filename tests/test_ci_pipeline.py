@@ -3,9 +3,9 @@ from __future__ import annotations
 import unittest
 from types import SimpleNamespace
 
-from reposteward.core.config import RepositoryPolicy
-from reposteward.github.client import PullRequest
-from reposteward.workflows.pipeline import Pipeline
+from prharbor.core.config import RepositoryPolicy
+from prharbor.github.client import PullRequest
+from prharbor.workflows.pipeline import Pipeline
 
 
 def _job(

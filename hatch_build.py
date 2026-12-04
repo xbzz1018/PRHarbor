@@ -22,7 +22,7 @@ def frontend_digest(root):
         "test-results",
         "playwright-report",
     }
-    for folder in ("frontend", "src/reposteward/web/api"):
+    for folder in ("frontend", "src/prharbor/web/api"):
         for parent, directories, files in os.walk(root / folder):
             directories[:] = sorted(
                 name for name in directories if name not in excluded
@@ -94,7 +94,7 @@ class CustomBuildHook(BuildHookInterface):
                 build_data.setdefault("force_include", {})[str(frontend / "dist")] = (
                     "frontend/dist"
                     if self.target_name == "sdist"
-                    else "reposteward/web_dist"
+                    else "prharbor/web_dist"
                 )
                 return
         if not shutil.which("npm"):
@@ -104,7 +104,7 @@ class CustomBuildHook(BuildHookInterface):
         env = build_environment()
         sys.path.insert(0, str(root / "src"))
         try:
-            from reposteward.web.api.app import create_app
+            from prharbor.web.api.app import create_app
 
             schema = create_app().openapi()
         finally:
@@ -117,7 +117,7 @@ class CustomBuildHook(BuildHookInterface):
             raise RuntimeError(
                 "A reviewed frontend package-lock.json is required before building."
             )
-        stamp = frontend / "node_modules/.reposteward-lock"
+        stamp = frontend / "node_modules/.prharbor-lock"
         lock_digest = hashlib.sha256(lock.read_bytes()).hexdigest()
         if not stamp.is_file() or stamp.read_text() != lock_digest:
             subprocess.run(
@@ -165,5 +165,5 @@ class CustomBuildHook(BuildHookInterface):
             + "\n"
         )
         build_data.setdefault("force_include", {})[str(frontend / "dist")] = (
-            "frontend/dist" if self.target_name == "sdist" else "reposteward/web_dist"
+            "frontend/dist" if self.target_name == "sdist" else "prharbor/web_dist"
         )

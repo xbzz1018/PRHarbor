@@ -9,17 +9,17 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from reposteward.github.client import PullRequest
-from reposteward.maintenance.batch import build_batch_plan, render_batch_plan_text
-from reposteward.workflows.pipeline import BatchConflictError, BatchDeferred, Pipeline
-from reposteward.workflows.policy import PolicyError
+from prharbor.github.client import PullRequest
+from prharbor.maintenance.batch import build_batch_plan, render_batch_plan_text
+from prharbor.workflows.pipeline import BatchConflictError, BatchDeferred, Pipeline
+from prharbor.workflows.policy import PolicyError
 
 
 def _pull(number: int, files: list[str], *, draft: bool = False) -> dict:
     return {
         "number": number,
         "draft": draft,
-        "head_branch": f"tiammomo/change-{number}",
+        "head_branch": f"example-maintainer/change-{number}",
         "head_sha": str(number) * 40,
         "base_branch": "main",
         "base_sha": "b" * 40,
@@ -36,7 +36,7 @@ def _run(number: int, *, status: str = "submitted") -> dict:
         "status": status,
         "submission_pr_url": f"https://github.com/owner/repo/pull/{number}",
         "details": {
-            "branch": f"tiammomo/change-{number}",
+            "branch": f"example-maintainer/change-{number}",
             "base_branch": "main",
             "base_commit": "b" * 40,
             "commit_sha": str(number) * 40,
@@ -277,9 +277,7 @@ class BatchApplyTests(unittest.TestCase):
             for number in (1, 2, 3)
         ]
 
-        with unittest.mock.patch.dict(
-            os.environ, {"REPOSTEWARD_ENABLE_BATCH_APPLY": "1"}
-        ):
+        with unittest.mock.patch.dict(os.environ, {"PRHARBOR_ENABLE_BATCH_APPLY": "1"}):
             result = self.pipeline.batch_apply(
                 "owner/repo", expected_digest=digest, reviewed_by="alice"
             )
@@ -304,9 +302,7 @@ class BatchApplyTests(unittest.TestCase):
         self.pipeline.batch_plan = Mock(return_value=self.plan("d" * 64, matches=False))
 
         with (
-            unittest.mock.patch.dict(
-                os.environ, {"REPOSTEWARD_ENABLE_BATCH_APPLY": "1"}
-            ),
+            unittest.mock.patch.dict(os.environ, {"PRHARBOR_ENABLE_BATCH_APPLY": "1"}),
             self.assertRaisesRegex(PolicyError, "stale"),
         ):
             self.pipeline.batch_apply(
@@ -324,7 +320,7 @@ class BatchAdvanceTests(unittest.TestCase):
             "issue_number": 7,
             "status": "submitted",
             "details": {
-                "branch": "tiammomo/change",
+                "branch": "example-maintainer/change",
                 "base_branch": "main",
                 "base_commit": "b" * 40,
                 "commit_sha": "a" * 40,
@@ -342,7 +338,7 @@ class BatchAdvanceTests(unittest.TestCase):
                     url="https://github.com/owner/repo/pull/7",
                     state="open",
                     draft=False,
-                    head_branch="tiammomo/change",
+                    head_branch="example-maintainer/change",
                     head_sha="a" * 40,
                     base_branch="main",
                     base_sha="b" * 40,
@@ -386,9 +382,7 @@ class BatchAdvanceTests(unittest.TestCase):
         pipeline = self.pipeline(("required_check_pending", "review_not_approved"))
 
         with (
-            unittest.mock.patch.dict(
-                os.environ, {"REPOSTEWARD_ENABLE_BATCH_APPLY": "1"}
-            ),
+            unittest.mock.patch.dict(os.environ, {"PRHARBOR_ENABLE_BATCH_APPLY": "1"}),
             self.assertRaises(BatchDeferred),
         ):
             self.advance(pipeline)
@@ -399,9 +393,7 @@ class BatchAdvanceTests(unittest.TestCase):
     def test_owner_review_and_merge_reuse_existing_exact_gates(self) -> None:
         pipeline = self.pipeline(("review_not_approved",))
 
-        with unittest.mock.patch.dict(
-            os.environ, {"REPOSTEWARD_ENABLE_BATCH_APPLY": "1"}
-        ):
+        with unittest.mock.patch.dict(os.environ, {"PRHARBOR_ENABLE_BATCH_APPLY": "1"}):
             result = self.advance(pipeline)
 
         self.assertTrue(result["merged"])
@@ -420,16 +412,14 @@ class BatchAdvanceTests(unittest.TestCase):
             url="https://github.com/owner/repo/pull/7",
             state="open",
             draft=False,
-            head_branch="tiammomo/change",
+            head_branch="example-maintainer/change",
             head_sha="f" * 40,
             base_branch="main",
             base_sha="b" * 40,
         )
 
         with (
-            unittest.mock.patch.dict(
-                os.environ, {"REPOSTEWARD_ENABLE_BATCH_APPLY": "1"}
-            ),
+            unittest.mock.patch.dict(os.environ, {"PRHARBOR_ENABLE_BATCH_APPLY": "1"}),
             self.assertRaisesRegex(PolicyError, "head changed after planning"),
         ):
             self.advance(pipeline)
@@ -443,7 +433,7 @@ class BatchAdvanceTests(unittest.TestCase):
             url="https://github.com/owner/repo/pull/7",
             state="open",
             draft=False,
-            head_branch="tiammomo/change",
+            head_branch="example-maintainer/change",
             head_sha="a" * 40,
             base_branch="main",
             base_sha="c" * 40,
@@ -451,9 +441,7 @@ class BatchAdvanceTests(unittest.TestCase):
         pipeline._batch_replay = Mock(return_value={"public_write": True})
 
         with (
-            unittest.mock.patch.dict(
-                os.environ, {"REPOSTEWARD_ENABLE_BATCH_APPLY": "1"}
-            ),
+            unittest.mock.patch.dict(os.environ, {"PRHARBOR_ENABLE_BATCH_APPLY": "1"}),
             self.assertRaises(BatchDeferred),
         ):
             pipeline.batch_advance(
@@ -529,7 +517,7 @@ class BatchReplayTests(unittest.TestCase):
         )
         self.git(worktree, "config", "user.name", "Test")
         self.git(worktree, "config", "user.email", "test@example.com")
-        self.git(worktree, "switch", "-c", "tiammomo/change")
+        self.git(worktree, "switch", "-c", "example-maintainer/change")
         target = worktree / ("shared.txt" if conflict else "feature.txt")
         target.write_text("feature\n")
         self.git(worktree, "add", target.name)
@@ -555,7 +543,7 @@ class BatchReplayTests(unittest.TestCase):
                 "worktree": str(worktree),
                 "base_branch": "main",
                 "base_commit": old_base,
-                "branch": "tiammomo/change",
+                "branch": "example-maintainer/change",
                 "commit_sha": head,
                 "agent_result": {
                     "summary": "change",
@@ -602,7 +590,7 @@ class BatchReplayTests(unittest.TestCase):
             result = pipeline._batch_replay(
                 source,
                 pull_number=7,
-                reviewed_by="tiammomo",
+                reviewed_by="example-maintainer",
                 batch_plan_digest="d" * 64,
                 root_run_id="root-run",
                 planned_base_sha=old_base,
@@ -631,7 +619,7 @@ class BatchReplayTests(unittest.TestCase):
                 pipeline._batch_replay(
                     source,
                     pull_number=7,
-                    reviewed_by="tiammomo",
+                    reviewed_by="example-maintainer",
                     batch_plan_digest="d" * 64,
                     root_run_id="root-run",
                     planned_base_sha=old_base,

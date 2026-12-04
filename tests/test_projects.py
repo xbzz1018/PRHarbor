@@ -12,10 +12,10 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from reposteward.cli import main
-from reposteward.core.config import load_config
-from reposteward.core.setup import add_repository, initialize_user_config
-from reposteward.projects.registry import (
+from prharbor.cli import main
+from prharbor.core.config import load_config
+from prharbor.core.setup import add_repository, initialize_user_config
+from prharbor.projects.registry import (
     ProjectError,
     ProjectRegistry,
     normalize_remote,
@@ -185,9 +185,9 @@ class ProjectTests(unittest.TestCase):
         initialize_user_config(path=user, login="owner")
         config = replace(load_config(user), state_dir=self.root / "cli-state")
         with (
-            patch("reposteward.cli.load_config", return_value=config),
+            patch("prharbor.cli.load_config", return_value=config),
             patch(
-                "reposteward.cli.Pipeline",
+                "prharbor.cli.Pipeline",
                 side_effect=AssertionError("unexpected Pipeline"),
             ),
             redirect_stdout(io.StringIO()) as output,

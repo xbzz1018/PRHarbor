@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from reposteward.github.client import PullRequest
-from reposteward.maintenance.capacity import (
+from prharbor.github.client import PullRequest
+from prharbor.maintenance.capacity import (
     effective_capacity_limit,
     effective_diff_line_limit,
     pull_request_capacity,

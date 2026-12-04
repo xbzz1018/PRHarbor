@@ -4,9 +4,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from reposteward.github.client import GitHubError
-from reposteward.web.inbox import build_maintainer_inbox, render_inbox_text
-from reposteward.workflows.pipeline import Pipeline
+from prharbor.github.client import GitHubError
+from prharbor.web.inbox import build_maintainer_inbox, render_inbox_text
+from prharbor.workflows.pipeline import Pipeline
 
 
 def _pull(

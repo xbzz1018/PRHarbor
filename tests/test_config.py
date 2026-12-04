@@ -6,16 +6,18 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from reposteward.core.config import ConfigError, load_config
+from prharbor.core.config import ConfigError, load_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class ConfigTests(unittest.TestCase):
     def test_personal_example_keeps_existing_repository_policies(self) -> None:
-        config = load_config(ROOT / "examples" / "tiammomo.toml")
+        config = load_config(ROOT / "examples" / "maintainer.toml")
 
-        self.assertEqual(config.github.login, "tiammomo")
+        self.assertEqual(config.github.login, "example-maintainer")
+        self.assertEqual(config.state_dir, (ROOT / "examples/.prharbor").resolve())
+        self.assertEqual(config.runner.image, "prharbor-runner:latest")
         self.assertEqual(config.workspace_dir, config.state_dir / "workspaces")
         self.assertEqual(config.runner.max_output_chars, 12_000)
         self.assertEqual(config.runner.passed_output_chars, 2_000)
@@ -98,7 +100,7 @@ class ConfigTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             user = root / "user.toml"
-            project = root / "project" / ".reposteward.toml"
+            project = root / "project" / ".prharbor.toml"
             project.parent.mkdir()
             user.write_text(
                 """config_version = 1
@@ -188,16 +190,11 @@ event_payload_retention_days = 45
         self.assertIn(".github/workflows/", config.safety.forbidden_paths)
         self.assertEqual(
             config.state_dir,
-            root / "user-state" / "reposteward" / "api.github.com" / "alice",
+            root / "user-state" / "prharbor" / "api.github.com" / "alice",
         )
         self.assertEqual(
             config.workspace_dir,
-            root
-            / "user-data"
-            / "reposteward"
-            / "workspaces"
-            / "api.github.com"
-            / "alice",
+            root / "user-data" / "prharbor" / "workspaces" / "api.github.com" / "alice",
         )
         self.assertTrue(config.state_namespace)
         self.assertEqual(config.repositories["owner/repo"].max_diff_lines, 99)
@@ -552,7 +549,7 @@ image = "untrusted-runner:latest"
 
         self.assertEqual(config.agent.harness, "codex-cli")
         self.assertEqual(config.agent.executable, "codex")
-        self.assertEqual(config.runner.image, "reposteward-runner:latest")
+        self.assertEqual(config.runner.image, "prharbor-runner:latest")
 
     def test_user_config_owns_the_shared_issue_review_project(self) -> None:
         with TemporaryDirectory() as directory:

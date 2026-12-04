@@ -7,19 +7,19 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from reposteward.agents.agent import build_harness_prompt
-from reposteward.context.budget import estimate_tokens
-from reposteward.context.pack import repository_policy_digest
-from reposteward.core.config import RepositoryPolicy
-from reposteward.core.models import (
+from prharbor.agents.agent import build_harness_prompt
+from prharbor.context.budget import estimate_tokens
+from prharbor.context.pack import repository_policy_digest
+from prharbor.core.config import RepositoryPolicy
+from prharbor.core.models import (
     AgentExecution,
     AgentMetrics,
     AgentResult,
     VerificationResult,
 )
-from reposteward.storage.store import RunLease
-from reposteward.workflows.pipeline import Pipeline, _canonical_digest, _repair_feedback
-from reposteward.workflows.policy import DiffSummary, PolicyError
+from prharbor.storage.store import RunLease
+from prharbor.workflows.pipeline import Pipeline, _canonical_digest, _repair_feedback
+from prharbor.workflows.policy import DiffSummary, PolicyError
 
 
 def _lease_aware_store(store: Mock) -> Mock:
@@ -197,7 +197,7 @@ class RepairTests(unittest.TestCase):
             completed = SimpleNamespace(returncode=0, stdout="bounded diff")
 
             with patch(
-                "reposteward.workflows.pipeline.subprocess.run", return_value=completed
+                "prharbor.workflows.pipeline.subprocess.run", return_value=completed
             ) as run:
                 snippets = Pipeline._follow_up_diff_snippets(details, events)
 
@@ -292,11 +292,11 @@ class RepairTests(unittest.TestCase):
             with (
                 patch.object(Pipeline, "_revision", return_value=parent),
                 patch(
-                    "reposteward.workflows.pipeline.subprocess.run",
+                    "prharbor.workflows.pipeline.subprocess.run",
                     return_value=SimpleNamespace(stdout=""),
                 ),
                 patch(
-                    "reposteward.workflows.pipeline.enforce_change_policy",
+                    "prharbor.workflows.pipeline.enforce_change_policy",
                     return_value=DiffSummary(("src/example.py",), 1, 1),
                 ),
             ):

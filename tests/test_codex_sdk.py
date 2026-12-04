@@ -7,12 +7,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from reposteward.agents.agent import AgentError
-from reposteward.agents.codex_sdk import CodexSdkHarness
-from reposteward.agents.harness import HarnessRequest, create_harness
-from reposteward.context.pack import build_context_pack
-from reposteward.core.config import AgentConfig, RepositoryPolicy
-from reposteward.core.models import Candidate, Issue, RepositoryInfo
+from prharbor.agents.agent import AgentError
+from prharbor.agents.codex_sdk import CodexSdkHarness
+from prharbor.agents.harness import HarnessRequest, create_harness
+from prharbor.context.pack import build_context_pack
+from prharbor.core.config import AgentConfig, RepositoryPolicy
+from prharbor.core.models import Candidate, Issue, RepositoryInfo
 
 
 def _context(root: Path):
